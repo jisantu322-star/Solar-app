@@ -1,15 +1,36 @@
 import crypto from "crypto";
 
-function md5(str) {
-  return crypto.createHash("md5").update(str).digest("hex");
+function buildSign(params, key) {
+  const sortedKeys = Object.keys(params)
+    .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== "" && k !== "sign" && k !== "sign_type")
+    .sort();
+  const base = sortedKeys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${key}`;
+  return crypto.createHash("md5").update(base).digest("hex").toLowerCase();
 }
 
-function buildSign(params, secretKey) {
-  const keys = Object.keys(params)
-    .filter((k) => k !== "sign" && k !== "sign_type" && params[k] !== "" && params[k] != null)
-    .sort();
-  const base = keys.map((k) => `${k}=${params[k]}`).join("&");
-  return md5(`${base}&key=${secretKey}`);
+function extractPayUrl(gwJson) {
+  if (!gwJson || typeof gwJson !== "object") return "";
+  const candidates = [
+    gwJson.payUrl,
+    gwJson.pay_url,
+    gwJson.uniqueUrl,
+    gwJson.uniqueurl,
+    gwJson.url,
+    gwJson.qrcode,
+    gwJson.data?.payUrl,
+    gwJson.data?.pay_url,
+    gwJson.data?.uniqueUrl,
+    gwJson.data?.uniqueurl,
+    gwJson.data?.url,
+    gwJson.result?.payUrl,
+    gwJson.result?.url
+  ];
+  for (const val of candidates) {
+    if (typeof val === "string" && val.trim().startsWith("http")) {
+      return val.trim();
+    }
+  }
+  return "";
 }
 
 export default async function handler(req, res) {
@@ -18,54 +39,75 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const amt = Number(body.amount || 0);
-    const phone = String(body.phone || "").replace(/\D/g, "");
+    const { amount, phone } = req.body || {};
+    const numAmount = Number(amount);
+    const cleanPhone = String(phone || "").replace(/\D/g, "");
 
-    if (!amt || amt < 1 || !phone) {
-      return res.status(400).json({ ok: false, error: "Invalid amount or phone" });
+    if (!numAmount || numAmount < 250) {
+      return res.status(400).json({ ok: false, msg: "Minimum recharge ₹250 hai" });
+    }
+    if (!cleanPhone) {
+      return res.status(400).json({ ok: false, msg: "Phone number required" });
     }
 
-    const mchId = process.env.WATCHPAY_MCH_ID || "222887002";
-    const payKey = process.env.WATCHPAY_PAY_KEY || "8979d78b437948f18c14628ff1ad5f41";
+    const mchId = process.env.WATCHPAY_MCH_ID;
+    const payKey = process.env.WATCHPAY_PAY_KEY;
     const payUrl = process.env.WATCHPAY_PAY_URL || "https://api.wataiglobal.com/pay/web";
     const payType = process.env.WATCHPAY_PAY_TYPE || "101";
 
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const proto = req.headers["x-forwarded-proto"] || "https";
-    const notifyUrl = `${proto}://${host}/api/webhook`;
+    if (!mchId || !payKey) {
+      return res.status(500).json({ ok: false, msg: "WATCHPAY_MCH_ID ya WATCHPAY_PAY_KEY missing hai" });
+    }
 
-    const mchOrderNo = `${phone}_${Date.now()}`;
+    const proto = req.headers["x-forwarded-proto"] || "https";
+    const host = req.headers["x-forwarded-host"] || req.headers.host;
+    const notifyUrl = process.env.WATCHPAY_NOTIFY_URL || `${proto}://${host}/api/webhook`;
+    const mchOrderNo = `SOL${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+
     const payload = {
       mch_id: mchId,
       mch_order_no: mchOrderNo,
       pay_type: payType,
-      trade_amount: amt.toFixed(2),
+      trade_amount: numAmount.toFixed(2),
       order_date: new Date().toISOString().slice(0, 19).replace("T", " "),
       notify_url: notifyUrl,
-      goods_name: "Solar Recharge"
+      goods_name: `Solar Recharge ${cleanPhone}`,
+      attach: cleanPhone
     };
+
     payload.sign = buildSign(payload, payKey);
     payload.sign_type = "MD5";
 
     const gwRes = await fetch(payUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(payload).toString()
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
 
-    const text = await gwRes.text();
+    const rawText = await gwRes.text();
     let gwJson = {};
-    try { gwJson = JSON.parse(text); } catch (_) { gwJson = { raw: text }; }
+    try {
+      gwJson = JSON.parse(rawText);
+    } catch {
+      gwJson = { raw: rawText };
+    }
 
-    const payLink = gwJson.payUrl || gwJson.pay_url || gwJson.url || gwJson.data?.payUrl || "";
+    const payLink = extractPayUrl(gwJson);
+    const msg = gwJson.msg || gwJson.message || gwJson.errorMsg || gwJson.error || "";
+
     return res.status(200).json({
       ok: Boolean(payLink),
       orderId: mchOrderNo,
       payUrl: payLink,
+      uniqueUrl: payLink,
+      code: gwJson.code ?? gwJson.status ?? null,
+      msg: payLink ? "" : (msg || "Recharge gateway response pending"),
       gateway: gwJson
     });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+    return res.status(500).json({
+      ok: false,
+      msg: err?.message || "Create order failed"
+    });
   }
 }
