@@ -2,7 +2,14 @@ import crypto from "crypto";
 
 function buildSign(params, key) {
   const sortedKeys = Object.keys(params)
-    .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== "" && k !== "sign" && k !== "sign_type")
+    .filter(
+      (k) =>
+        params[k] !== undefined &&
+        params[k] !== null &&
+        params[k] !== "" &&
+        k !== "sign" &&
+        k !== "sign_type"
+    )
     .sort();
   const base = sortedKeys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${key}`;
   return crypto.createHash("md5").update(base).digest("hex").toLowerCase();
@@ -56,7 +63,10 @@ export default async function handler(req, res) {
     const payType = process.env.WATCHPAY_PAY_TYPE || "101";
 
     if (!mchId || !payKey) {
-      return res.status(500).json({ ok: false, msg: "WATCHPAY_MCH_ID ya WATCHPAY_PAY_KEY missing hai" });
+      return res.status(500).json({
+        ok: false,
+        msg: "WATCHPAY_MCH_ID ya WATCHPAY_PAY_KEY missing hai"
+      });
     }
 
     const proto = req.headers["x-forwarded-proto"] || "https";
@@ -78,10 +88,20 @@ export default async function handler(req, res) {
     payload.sign = buildSign(payload, payKey);
     payload.sign_type = "MD5";
 
+    const formBody = new URLSearchParams(
+      Object.fromEntries(
+        Object.entries(payload).map(([k, v]) => [k, String(v)])
+      )
+    );
+
     const gwRes = await fetch(payUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json, text/plain, */*",
+        "User-Agent": "Mozilla/5.0"
+      },
+      body: formBody.toString()
     });
 
     const rawText = await gwRes.text();
@@ -89,7 +109,7 @@ export default async function handler(req, res) {
     try {
       gwJson = JSON.parse(rawText);
     } catch {
-      gwJson = { raw: rawText };
+      gwJson = { rawPreview: rawText.replace(/\s+/g, " ").trim().slice(0, 300) };
     }
 
     const payLink = extractPayUrl(gwJson);
