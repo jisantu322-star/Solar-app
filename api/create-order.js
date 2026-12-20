@@ -95,6 +95,12 @@ export default async function handler(req, res) {
     const payLink = extractPayUrl(gwJson);
     const msg = gwJson.msg || gwJson.message || gwJson.errorMsg || gwJson.error || "";
 
+    console.log("WATCHPAY_RESP", {
+      httpStatus: gwRes.status,
+      payUrlFound: Boolean(payLink),
+      gwJson
+    });
+
     return res.status(200).json({
       ok: Boolean(payLink),
       orderId: mchOrderNo,
@@ -105,6 +111,7 @@ export default async function handler(req, res) {
       gateway: gwJson
     });
   } catch (err) {
+    console.error("CREATE_ORDER_ERR", err);
     return res.status(500).json({
       ok: false,
       msg: err?.message || "Create order failed"
