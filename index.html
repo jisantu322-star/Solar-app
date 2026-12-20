@@ -52,7 +52,6 @@
       flex-direction: column;
     }
 
-    /* Header Gradient with Bokeh Particles */
     .hero-bg {
       background: radial-gradient(circle at 80% 20%, rgba(0, 180, 216, 0.28), transparent 45%),
                   linear-gradient(180deg, #052242 0%, #0a466e 60%, #0e6591 100%);
@@ -166,21 +165,9 @@
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.15;
-    }
+    .brand-title { font-size: 23px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
+    .brand-sub { font-size: 13px; font-weight: 600; color: #d6ecff; margin-top: 3px; }
 
-    .brand-sub {
-      font-size: 13px;
-      font-weight: 600;
-      color: #d6ecff;
-      margin-top: 3px;
-    }
-
-    /* Curved Sheet */
     .sheet {
       background: var(--bg-light);
       border-radius: 26px 26px 0 0;
@@ -192,11 +179,9 @@
     }
 
     .sheet.white-sheet { background: #fff; }
-
     .screen { display: none; flex-direction: column; min-height: 100vh; }
     .screen.active { display: flex; }
 
-    /* Segmented Tabs */
     .seg-tabs {
       display: flex;
       background: #edf4fa;
@@ -234,14 +219,7 @@
       box-shadow: 0 4px 12px rgba(11, 110, 153, 0.28);
     }
 
-    /* Typography Hierarchy - Bold matching screenshots */
-    .auth-heading {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text-dark);
-      letter-spacing: -0.3px;
-      margin-bottom: 4px;
-    }
+    .auth-heading { font-size: 22px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.3px; margin-bottom: 4px; }
     .auth-heading span { color: var(--cyan); font-weight: 800; }
     .auth-sub { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 16px; }
 
@@ -254,7 +232,6 @@
       box-shadow: 0 5px 16px rgba(10, 50, 90, 0.05);
     }
 
-    /* Form Fields */
     .input-card {
       display: flex;
       align-items: center;
@@ -285,33 +262,11 @@
     .input-icon.cyan { background: linear-gradient(135deg, #0ea5e9, #0284c7); box-shadow: 0 4px 10px rgba(2, 132, 199, 0.28); }
 
     .input-body { flex: 1; display: flex; flex-direction: column; }
-    .input-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #556f89;
-      letter-spacing: 0.45px;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-    .input-field {
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 15px;
-      color: var(--text-dark);
-      width: 100%;
-      font-weight: 700;
-    }
+    .input-label { font-size: 10.5px; font-weight: 800; color: #556f89; letter-spacing: 0.45px; text-transform: uppercase; margin-bottom: 3px; }
+    .input-field { border: none; background: transparent; outline: none; font-size: 15px; color: var(--text-dark); width: 100%; font-weight: 700; }
     .input-field::placeholder { color: #8da2b7; font-weight: 600; }
 
-    .country-code {
-      background: #dcebf7;
-      color: var(--navy-mid);
-      font-size: 13px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 9px;
-    }
+    .country-code { background: #dcebf7; color: var(--navy-mid); font-size: 13px; font-weight: 800; padding: 4px 9px; border-radius: 9px; }
 
     .eye-btn {
       width: 34px;
@@ -343,7 +298,6 @@
       user-select: none;
     }
 
-    /* Buttons */
     .btn-primary {
       width: 100%;
       border: none;
@@ -425,15 +379,8 @@
     .feature-card h4 { font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
     .feature-card p { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
-    /* Section Head */
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 10px; }
-    .section-head h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-dark);
-      border-left: 4px solid var(--teal);
-      padding-left: 9px;
-    }
+    .section-head h3 { font-size: 16px; font-weight: 800; color: var(--text-dark); border-left: 4px solid var(--teal); padding-left: 9px; }
     .section-head a { font-size: 13px; color: var(--teal); font-weight: 800; cursor: pointer; }
 
     .step-num-circle {
@@ -450,7 +397,6 @@
       margin-right: 7px;
     }
 
-    /* Balance Card (Home) */
     .balance-card {
       background: linear-gradient(135deg, #ecf6fc 0%, #ffffff 100%);
       border: 1.5px solid #d5e6f5;
@@ -498,7 +444,6 @@
     .action-btn strong { display: block; font-size: 14px; font-weight: 800; }
     .action-btn small { font-size: 11px; font-weight: 600; opacity: 0.88; }
 
-    /* Plan Card */
     .plan-title { text-align: center; font-size: 17px; font-weight: 800; color: #0b5d85; margin-bottom: 10px; }
     .plan-banner {
       height: 150px;
@@ -533,7 +478,6 @@
     .pm-box.highlight strong { color: var(--teal); }
     .pm-box small { font-size: 10px; color: var(--text-muted); font-weight: 800; }
 
-    /* Quick Access & Stats */
     .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .qa-card {
       background: #fff;
@@ -566,7 +510,6 @@
     .stat-tile small { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
     .stat-tile strong { font-size: 16px; font-weight: 800; color: var(--text-dark); }
 
-    /* Add Money / Cash Out */
     .money-hero-card {
       background: linear-gradient(135deg, #064e78, #0b7ea8);
       color: #fff;
@@ -601,43 +544,36 @@
 
     .sticky-pay-bar { background: #1e293b; color: #fff; border-radius: 18px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; cursor: pointer; }
 
-    /* Scratch Card */
     .scratch-hero { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .scratch-locked { background: repeating-conic-gradient(from 0deg, #063259 0deg 10deg, #083d6b 10deg 20deg); color: #fff; border-radius: 18px; padding: 28px 18px; text-align: center; margin: 12px 0; }
 
-    /* Invite / Network */
     .code-box { border: 1.5px dashed #93c5fd; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: #f8fbff; margin-bottom: 10px; }
     .code-text { font-size: 22px; font-weight: 900; letter-spacing: 6px; color: var(--text-dark); }
     .copy-pill { background: linear-gradient(135deg, #0b6e99, #063d63); color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .social-row { display: flex; gap: 10px; justify-content: flex-end; }
     .social-btn { width: 34px; height: 34px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
 
-    /* Profile Menu */
     .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .menu-item:last-child { border-bottom: none; }
     .menu-left { display: flex; align-items: center; gap: 12px; }
     .menu-left h4 { font-size: 14.5px; font-weight: 800; color: var(--text-dark); }
     .menu-left p { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 
-    /* Activity Reward Milestones */
     .milestone-row { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .milestone-bar { height: 6px; background: #e2ecf5; border-radius: 999px; margin-top: 6px; width: 145px; overflow: hidden; }
     .milestone-reward { text-align: right; background: #f0f6fb; padding: 8px 12px; border-radius: 12px; min-width: 86px; }
     .milestone-reward small { display: block; font-size: 9.5px; color: var(--text-muted); font-weight: 800; }
     .milestone-reward strong { font-size: 16px; font-weight: 900; color: var(--teal); }
 
-    /* FAQ Accordion */
     .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
     .faq-q { padding: 12px 14px; font-size: 13.5px; font-weight: 800; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .faq-a { display: none; padding: 0 14px 12px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
     .faq-item.open .faq-a { display: block; }
 
-    /* Filter Chips */
     .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .filter-chip { padding: 8px 15px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 800; color: var(--navy-mid); white-space: nowrap; cursor: pointer; }
     .filter-chip.active { background: var(--navy-dark); color: #fff; border-color: var(--navy-dark); }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -668,7 +604,6 @@
       box-shadow: 0 6px 14px rgba(3, 105, 161, 0.35);
     }
 
-    /* Modals */
     .modal-overlay { position: fixed; inset: 0; background: rgba(6, 28, 51, 0.55); backdrop-filter: blur(5px); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-overlay.open { display: flex; }
     .modal-sheet { width: 100%; max-width: 430px; background: #fff; border-radius: 26px 26px 0 0; padding: 16px 20px 26px; }
@@ -677,11 +612,9 @@
     .step-num { width: 28px; height: 28px; border-radius: 8px; background: #0b6e99; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .share-row { display: flex; align-items: center; justify-content: space-between; background: #f5f9fc; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
 
-    /* Empty State */
     .empty-state { text-align: center; padding: 40px 16px; }
     .empty-icon { width: 70px; height: 70px; border-radius: 20px; background: #eef6fc; color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px; }
-  
-    /* === VIDEO GLOW & SHIMMER ANIMATIONS === */
+
     @keyframes floatBokeh {
       0%, 100% { transform: translateY(0px) scale(1); opacity: 0.75; }
       50% { transform: translateY(-10px) scale(1.18); opacity: 1; }
@@ -712,10 +645,7 @@
       50% { box-shadow: 0 0 0 4px #fff, 0 0 24px rgba(56, 189, 248, 0.95); }
     }
 
-    /* Animated bokeh particles in header */
-    .hero-bg::before {
-      animation: floatBokeh 4.2s ease-in-out infinite;
-    }
+    .hero-bg::before { animation: floatBokeh 4.2s ease-in-out infinite; }
     .hero-bg::after {
       content: "";
       position: absolute;
@@ -725,25 +655,14 @@
       background: #38bdf8;
       top: 28%;
       right: 14%;
-      box-shadow:
-        -60px 30px 0 1.5px #fde047,
-        -120px -10px 0 1px #38bdf8,
-        -200px 42px 0 1px #f5b301;
+      box-shadow: -60px 30px 0 1.5px #fde047, -120px -10px 0 1px #38bdf8, -200px 42px 0 1px #f5b301;
       animation: floatBokeh 5.5s ease-in-out infinite reverse;
       pointer-events: none;
     }
 
-    /* Primary Button Shimmer + Pulse Glow */
-    .btn-primary, .btn-gold {
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-primary {
-      animation: pulseGlowBlue 2.8s ease-in-out infinite;
-    }
-    .btn-gold {
-      animation: pulseGlowGold 2.6s ease-in-out infinite;
-    }
+    .btn-primary, .btn-gold { position: relative; overflow: hidden; }
+    .btn-primary { animation: pulseGlowBlue 2.8s ease-in-out infinite; }
+    .btn-gold { animation: pulseGlowGold 2.6s ease-in-out infinite; }
     .btn-primary::after, .btn-gold::after {
       content: "";
       position: absolute;
@@ -757,12 +676,7 @@
       pointer-events: none;
     }
 
-    /* Center Raised Scratch Card Button Halo & Sheen */
-    .nav-center-btn {
-      position: relative;
-      overflow: hidden;
-      animation: navHalo 2.4s ease-in-out infinite;
-    }
+    .nav-center-btn { position: relative; overflow: hidden; animation: navHalo 2.4s ease-in-out infinite; }
     .nav-center-btn::after {
       content: "";
       position: absolute;
@@ -775,19 +689,10 @@
       animation: btnShimmer 2.8s infinite;
     }
 
-    /* Channel A Recommended & Hot Tag Glow */
-    .channel-card {
-      box-shadow: 0 0 14px rgba(2, 132, 199, 0.18);
-    }
-    .hot-tag {
-      animation: pulseGlowGold 2s infinite;
-    }
+    .channel-card { box-shadow: 0 0 14px rgba(2, 132, 199, 0.18); }
+    .hot-tag { animation: pulseGlowGold 2s infinite; }
 
-    /* Scratch Locked Rotating Rays */
-    .scratch-locked {
-      position: relative;
-      overflow: hidden;
-    }
+    .scratch-locked { position: relative; overflow: hidden; }
     .scratch-locked::before {
       content: "";
       position: absolute;
@@ -796,12 +701,8 @@
       animation: spinSlow 24s linear infinite;
       pointer-events: none;
     }
-    .scratch-locked > * {
-      position: relative;
-      z-index: 2;
-    }
+    .scratch-locked > * { position: relative; z-index: 2; }
 
-    /* Floating Support Button (Home) */
     .floating-support {
       position: fixed;
       right: 18px;
@@ -819,13 +720,12 @@
       cursor: pointer;
       animation: pulseGreenRing 2.2s infinite;
     }
-
   </style>
 </head>
 <body>
   <div class="app-shell">
 
-    <!-- 1. AUTH SCREEN (SIGN UP / LOG IN) -->
+    <!-- 1. AUTH SCREEN -->
     <section id="screen-auth" class="screen active">
       <div class="hero-bg">
         <div class="top-bar">
@@ -883,7 +783,7 @@
             <div class="input-body"><span class="input-label">Invitation Code (from your referrer)</span><input class="input-field" type="text" value="RG54FD" /></div>
           </div>
 
-          <button class="btn-primary" onclick="showScreen('screen-home')">ACTIVATE SOLAR ACCOUNT <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
+          <button class="btn-primary" onclick="handleSignup()">ACTIVATE SOLAR ACCOUNT <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
           <p class="auth-footer-link">Already have an account? <a onclick="switchAuthTab('login')">Log in</a></p>
         </div>
 
@@ -907,7 +807,7 @@
             <label><input type="checkbox" checked /> Remember me</label>
             <span class="forgot-link" onclick="openModal('modal-forgot')"><i class="fa-solid fa-circle-question" style="color:#f5b301;"></i> Forgot password?</span>
           </div>
-          <button class="btn-primary" onclick="showScreen('screen-home')">LOG IN <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
+          <button class="btn-primary" onclick="handleLogin()">LOG IN <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
           <p class="auth-footer-link">New to Solar Power? <a onclick="switchAuthTab('signup')">Create an account</a></p>
         </div>
 
@@ -967,7 +867,7 @@
             <div class="pm-box"><strong>2</strong><small>DAYS</small></div>
             <div class="pm-box"><strong>₹8,708</strong><small>TOTAL</small></div>
           </div>
-          <button class="btn-primary" onclick="showScreen('screen-recharge')"><i class="fa-solid fa-bolt"></i> Buy now (₹720)</button>
+          <button class="btn-primary" onclick="buyPlan('offer720')"><i class="fa-solid fa-bolt"></i> Buy now (₹720)</button>
         </div>
 
         <div class="section-head"><h3>Quick Access</h3></div>
@@ -989,6 +889,7 @@
     </section>
 
     <div class="floating-support" onclick="showScreen('screen-support')" title="Support"><i class="fa-solid fa-headset"></i></div>
+
     <!-- 3. ADD MONEY / RECHARGE -->
     <section id="screen-recharge" class="screen">
       <div class="hero-bg">
@@ -1046,14 +947,14 @@
           <div class="trust-pill">🛡 Fully secure</div>
         </div>
 
-        <div class="sticky-pay-bar">
+        <div class="sticky-pay-bar" onclick="handleRechargeContinue()">
           <span>Continue to pay</span>
           <span style="background:rgba(255,255,255,0.16);padding:6px 14px;border-radius:10px;" id="pay-btn-amt">₹0 &gt;</span>
         </div>
       </div>
     </section>
 
-    <!-- 4. CASH OUT / WITHDRAW & HISTORY -->
+    <!-- 4. CASH OUT / WITHDRAW -->
     <section id="screen-withdraw" class="screen">
       <div class="hero-bg">
         <div class="top-bar" style="margin-bottom:6px;">
@@ -1079,7 +980,7 @@
             <small style="color:var(--teal);font-weight:700;">• You need at least ₹120 to cash out</small>
           </div>
 
-          <div class="feature-card" style="justify-content:space-between;">
+          <div class="feature-card" style="justify-content:space-between;" onclick="openBankModal()">
             <div style="display:flex;align-items:center;gap:12px;"><div class="input-icon gold"><i class="fa-solid fa-plus"></i></div><div><small style="font-size:11px;font-weight:600;color:var(--text-muted);">Required before withdrawal</small><h4>Add bank account</h4></div></div>
             <strong style="color:var(--teal);font-size:13px;font-weight:800;">Add &gt;</strong>
           </div>
@@ -1101,7 +1002,7 @@
               • Processed in <strong style="color:var(--text-dark);">12–24 hours</strong>
             </p>
           </div>
-          <div class="sticky-pay-bar"><span>Cash out</span><span style="background:rgba(255,255,255,0.16);padding:6px 14px;border-radius:10px;">₹0.00 &gt;</span></div>
+          <div class="sticky-pay-bar" onclick="handleWithdrawSubmit()"><span>Cash out</span><span style="background:rgba(255,255,255,0.16);padding:6px 14px;border-radius:10px;">₹0.00 &gt;</span></div>
         </div>
 
         <div id="wd-history-view" style="display:none;">
@@ -1114,7 +1015,7 @@
       </div>
     </section>
 
-    <!-- 5. PRODUCTS (NORMAL & VIP PLANS) -->
+    <!-- 5. PRODUCTS -->
     <section id="screen-products" class="screen">
       <div class="hero-bg">
         <div class="top-bar" style="margin-bottom:6px;">
@@ -1142,7 +1043,7 @@
               <div class="pm-box"><strong>2</strong><small>DAYS</small></div>
               <div class="pm-box"><strong>₹8,708</strong><small>TOTAL</small></div>
             </div>
-            <button class="btn-primary" onclick="showScreen('screen-recharge')">⚡ Buy now (₹720)</button>
+            <button class="btn-primary" onclick="buyPlan('offer720')">⚡ Buy now (₹720)</button>
           </div>
         </div>
 
@@ -1156,7 +1057,7 @@
               <div class="pm-box"><strong>2</strong><small>DAYS</small></div>
               <div class="pm-box"><strong>₹7,612</strong><small>TOTAL</small></div>
             </div>
-            <button class="btn-primary" onclick="showScreen('screen-recharge')"><i class="fa-solid fa-crown"></i> Buy now (₹600)</button>
+            <button class="btn-primary" onclick="buyPlan('vip600')"><i class="fa-solid fa-crown"></i> Buy now (₹600)</button>
           </div>
         </div>
       </div>
@@ -1341,7 +1242,7 @@
 
         <div class="section-head"><h3>My account</h3></div>
         <div class="qa-grid">
-          <div class="qa-card" onclick="showScreen('screen-withdraw')"><div class="input-icon"><i class="fa-solid fa-building-columns"></i></div><div><strong>Bank details</strong><small>Add or update</small></div></div>
+          <div class="qa-card" onclick="openBankModal()"><div class="input-icon"><i class="fa-solid fa-building-columns"></i></div><div><strong>Bank details</strong><small>Add or update</small></div></div>
           <div class="qa-card" onclick="showScreen('screen-orders')"><div class="input-icon gold"><i class="fa-solid fa-solar-panel"></i></div><div><strong>My orders</strong><small>Active plans</small></div></div>
           <div class="qa-card" onclick="showScreen('screen-recharge')"><div class="input-icon cyan"><i class="fa-solid fa-bolt"></i></div><div><strong>Recharge</strong><small>All records</small></div></div>
           <div class="qa-card" onclick="showScreen('screen-withdraw')"><div class="input-icon gold"><i class="fa-solid fa-arrow-up-from-bracket"></i></div><div><strong>Cash out</strong><small>All records</small></div></div>
@@ -1354,7 +1255,7 @@
           <div class="menu-item" onclick="showScreen('screen-support')"><div class="menu-left"><div class="input-icon gold"><i class="fa-solid fa-headset"></i></div><div><h4>Customer care</h4><p>Chat with our support team</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
           <div class="menu-item" onclick="showScreen('screen-about')"><div class="menu-left"><div class="input-icon"><i class="fa-solid fa-circle-info"></i></div><div><h4>About us</h4><p>Know more about Solar Power</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
         </div>
-        <button class="btn-outline" onclick="showScreen('screen-auth')"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+        <button class="btn-outline" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
       </div>
 
       <nav class="bottom-nav">
@@ -1553,8 +1454,6 @@
       </div>
     </div>
 
-
-    <!-- BANK DETAILS MODAL -->
     <div id="modal-bank" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-bank')">
       <div class="modal-sheet">
         <div class="drag-handle"></div>
@@ -1594,23 +1493,17 @@
       </div>
     </div>
 
-    <!-- TOAST NOTIFICATION -->
     <div id="solar-toast" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#06284d;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:999;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.35);max-width:90%;text-align:center;"></div>
   </div>
 
   <script>
-    // =========================================================
-    // SOLAR POWER APP — FULL STATE, AUTH, DAILY INCOME, VIP & BANK
-    // =========================================================
     const STORAGE_USERS = 'solar_app_users_v1';
     const STORAGE_SESSION = 'solar_app_session_v1';
     const STORAGE_REMEMBER = 'solar_app_remember_v1';
-    const STORAGE_LAST_SCREEN = 'solar_app_last_screen_v1';
 
-    // Optional: apna Firebase RTDB URL (asia-southeast1) yahan daalein agar cloud sync chahiye
-    const FIREBASE_DB_URL = '';
+    // Updated Solar Firebase RTDB URL (us-central1)
+    const FIREBASE_DB_URL = 'https://solar-a557f-default-rtdb.firebaseio.com';
 
-    // VIP Withdrawal Plan Config
     const VIP_WITHDRAW_RULES = {
       VIP0: { label: 'Normal', min: 120, feePct: 0, dailyLimit: 1 },
       VIP1: { label: 'VIP 1', min: 120, feePct: 0, dailyLimit: 2 },
@@ -1637,7 +1530,7 @@
       t.style.background = isError ? '#b91c1c' : '#06284d';
       t.style.display = 'block';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3600);
     }
 
     function getUsers() {
@@ -1660,23 +1553,68 @@
       return users[phone] || null;
     }
 
-    function saveUser(user) {
+    function saveUser(user, syncCloud = true) {
       if (!user || !user.phone) return;
       const users = getUsers();
       users[user.phone] = user;
       saveUsers(users);
-      syncUserToFirebase(user);
+      if (syncCloud) syncUserToFirebase(user);
     }
 
     async function syncUserToFirebase(user) {
-      if (!FIREBASE_DB_URL) return;
+      if (!FIREBASE_DB_URL || !user || !user.phone) return;
       try {
         await fetch(`${FIREBASE_DB_URL.replace(/\/$/, '')}/users/${encodeURIComponent(user.phone)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(user)
+          body: JSON.stringify({
+            phone: user.phone,
+            mobile: user.phone,
+            refCode: user.refCode || '',
+            invitedBy: user.invitedBy || '',
+            vipTier: user.vipTier || 'VIP0',
+            balance: Number(user.balance || 0),
+            rechargeBalance: Number(user.rechargeBalance || 0),
+            totalIncome: Number(user.totalIncome || 0),
+            totalWithdrawn: Number(user.totalWithdrawn || 0),
+            bank: user.bank || null,
+            orders: user.orders || [],
+            withdrawals: user.withdrawals || [],
+            updatedAt: new Date().toISOString()
+          })
         });
       } catch (_) {}
+    }
+
+    async function pullUserFromFirebase(phone) {
+      if (!FIREBASE_DB_URL || !phone) return null;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, '')}/users/${encodeURIComponent(phone)}.json`);
+        if (!res.ok) return null;
+        const remote = await res.json();
+        if (!remote || typeof remote !== 'object') return null;
+
+        const users = getUsers();
+        const local = users[phone] || {};
+        const merged = {
+          ...local,
+          ...remote,
+          phone,
+          password: local.password || remote.password || '',
+          balance: Number(remote.balance ?? local.balance ?? 0),
+          rechargeBalance: Number(remote.rechargeBalance ?? local.rechargeBalance ?? 0),
+          totalIncome: Number(remote.totalIncome ?? local.totalIncome ?? 0),
+          totalWithdrawn: Number(remote.totalWithdrawn ?? local.totalWithdrawn ?? 0),
+          orders: Array.isArray(remote.orders) ? remote.orders : (local.orders || []),
+          withdrawals: Array.isArray(remote.withdrawals) ? remote.withdrawals : (local.withdrawals || []),
+          activities: Array.isArray(local.activities) ? local.activities : []
+        };
+        users[phone] = merged;
+        saveUsers(users);
+        return merged;
+      } catch (_) {
+        return null;
+      }
     }
 
     function generateRefCode() {
@@ -1686,21 +1624,6 @@
       return code;
     }
 
-    function getReferralLink(user) {
-      const code = (user && user.refCode) ? user.refCode : '7020';
-      const base = (window.location.origin && window.location.origin !== 'null')
-        ? (window.location.origin + window.location.pathname)
-        : window.location.href.split('?')[0].split('#')[0];
-      return `${base}?code=${encodeURIComponent(code)}`;
-    }
-
-    function copyReferralLink() {
-      const user = getCurrentUser();
-      const link = getReferralLink(user);
-      copyText(link);
-    }
-
-    // ---------- SCREEN & TAB HELPERS ----------
     function showScreen(id) {
       if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser()) {
         showToast('Pehle login karein!', true);
@@ -1708,14 +1631,12 @@
       }
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(id);
-      if (target) {
-        target.classList.add('active');
-        if (id !== 'screen-auth') {
-          localStorage.setItem(STORAGE_LAST_SCREEN, id);
-        }
-      }
+      if (target) target.classList.add('active');
       window.scrollTo(0, 0);
-      if (getCurrentUser()) renderAllUI();
+      if (getCurrentUser()) {
+        renderAllUI();
+        pullUserFromFirebase(getCurrentUser().phone).then(u => { if (u) renderAllUI(); });
+      }
     }
 
     function switchAuthTab(tab) {
@@ -1757,7 +1678,6 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // ---------- AUTH: STRICT SIGNUP & LOGIN ----------
     function handleSignup() {
       const form = document.getElementById('form-signup');
       const phone = form.querySelector('input[type="tel"]').value.trim();
@@ -1816,10 +1736,8 @@
       const users = getUsers();
       const user = users[phone];
 
-      // Strict check: galat ID ya password par login BLOCK
       if (!user || user.password !== pass) {
         localStorage.removeItem(STORAGE_SESSION);
-      localStorage.removeItem(STORAGE_LAST_SCREEN);
         return showToast('Galat Mobile Number ya Password! Login blocked.', true);
       }
 
@@ -1827,6 +1745,7 @@
       if (remember) localStorage.setItem(STORAGE_REMEMBER, phone);
       else localStorage.removeItem(STORAGE_REMEMBER);
 
+      syncUserToFirebase(user);
       showToast('Login successful!');
       showScreen('screen-home');
     }
@@ -1838,7 +1757,6 @@
       document.getElementById('screen-auth').classList.add('active');
     }
 
-    // ---------- DAILY INCOME (AUTO AT 12:00 AM IST) ----------
     function applyDailyIncomeIfDue(user) {
       if (!user || !Array.isArray(user.orders) || user.orders.length === 0) return false;
       const today = getTodayIST();
@@ -1858,12 +1776,7 @@
         user.balance = Number(user.balance || 0) + credited;
         user.totalIncome = Number(user.totalIncome || 0) + credited;
         user.activities = user.activities || [];
-        user.activities.unshift({
-          title: `Daily Income (${today})`,
-          amount: credited,
-          type: 'income',
-          date: getNowISTString()
-        });
+        user.activities.unshift({ title: `Daily Income (${today})`, amount: credited, type: 'income', date: getNowISTString() });
         saveUser(user);
         return true;
       }
@@ -1888,7 +1801,6 @@
       }, msUntilMidnight);
     }
 
-    // ---------- BANK DETAILS ----------
     function openBankModal() {
       const user = getCurrentUser();
       if (!user) return;
@@ -1908,9 +1820,7 @@
       const account = document.getElementById('bank-acc-input').value.trim();
       const ifsc = document.getElementById('bank-ifsc-input').value.trim().toUpperCase();
 
-      if (!holder || !bankName || !account || !ifsc) {
-        return showToast('Saari bank details bharein!', true);
-      }
+      if (!holder || !bankName || !account || !ifsc) return showToast('Saari bank details bharein!', true);
 
       user.bank = { holder, bankName, account, ifsc, updatedAt: getNowISTString() };
       saveUser(user);
@@ -1919,25 +1829,25 @@
       showToast('Bank details save ho gayi!');
     }
 
-    // ---------- BUY PLAN (VIP & NORMAL) ----------
     function buyPlan(planKey) {
       const user = getCurrentUser();
-      if (!user) return;
+      if (!user) return showScreen('screen-auth');
       const plan = PLANS[planKey];
       if (!plan) return;
 
-      const available = Number(user.rechargeBalance || 0) + Number(user.balance || 0);
-      if (available < plan.price) {
+      const recBal = Number(user.rechargeBalance || 0);
+      const mainBal = Number(user.balance || 0);
+      if (recBal + mainBal < plan.price) {
         showToast(`Balance kam hai! ${plan.name} ke liye ₹${plan.price} chahiye.`, true);
         return showScreen('screen-recharge');
       }
 
-      if ((user.rechargeBalance || 0) >= plan.price) {
-        user.rechargeBalance -= plan.price;
+      if (recBal >= plan.price) {
+        user.rechargeBalance = recBal - plan.price;
       } else {
-        const rem = plan.price - Number(user.rechargeBalance || 0);
+        const rem = plan.price - recBal;
         user.rechargeBalance = 0;
-        user.balance -= rem;
+        user.balance = mainBal - rem;
       }
 
       user.orders = user.orders || [];
@@ -1953,17 +1863,11 @@
         date: getNowISTString()
       });
 
-      // Upgrade VIP tier
       if (plan.vipTier === 'VIP2') user.vipTier = 'VIP2';
       else if (plan.vipTier === 'VIP1' && user.vipTier === 'VIP0') user.vipTier = 'VIP1';
 
       user.activities = user.activities || [];
-      user.activities.unshift({
-        title: `Purchased ${plan.name}`,
-        amount: -plan.price,
-        type: 'order',
-        date: getNowISTString()
-      });
+      user.activities.unshift({ title: `Purchased ${plan.name}`, amount: -plan.price, type: 'order', date: getNowISTString() });
 
       saveUser(user);
       renderAllUI();
@@ -1971,12 +1875,13 @@
       showScreen('screen-orders');
     }
 
-    // ---------- RECHARGE & WITHDRAW ----------
     async function handleRechargeContinue() {
       const amt = Number(document.getElementById('recharge-input').value || 0);
       if (!amt || amt < 250) return showToast('Minimum recharge ₹250 hai!', true);
       const user = getCurrentUser();
-      if (!user) return;
+      if (!user) return showScreen('screen-auth');
+
+      await syncUserToFirebase(user);
 
       try {
         const res = await fetch('/api/create-order', {
@@ -1985,11 +1890,13 @@
           body: JSON.stringify({ amount: amt, phone: user.phone })
         });
         const data = await res.json();
-        if (res.ok && (data.payUrl || data.url)) {
-          window.location.href = data.payUrl || data.url;
+        const checkoutUrl = data.payUrl || data.pay_url || data.url || data.gateway?.payUrl || data.gateway?.pay_url || '';
+        if (res.ok && checkoutUrl) {
+          window.location.href = checkoutUrl;
           return;
         }
-        showToast(data.error || 'Recharge gateway response pending', true);
+        const errMsg = data.msg || data.message || data.error || data.gateway?.msg || data.gateway?.message || 'Recharge gateway response pending';
+        showToast(errMsg, true);
       } catch (e) {
         showToast('Recharge request error: ' + e.message, true);
       }
@@ -2006,23 +1913,17 @@
         showToast('Pehle bank details add karein!', true);
         return openBankModal();
       }
-      if (!amt || amt < rule.min) {
-        return showToast(`${rule.label} plan mein minimum withdrawal ₹${rule.min} hai!`, true);
-      }
-      if (Number(user.balance || 0) < amt) {
-        return showToast('Available balance kam hai!', true);
-      }
+      if (!amt || amt < rule.min) return showToast(`${rule.label} plan mein minimum withdrawal ₹${rule.min} hai!`, true);
+      if (Number(user.balance || 0) < amt) return showToast('Available balance kam hai!', true);
 
       const today = getTodayIST();
       const todayCount = (user.withdrawals || []).filter(w => w.dayKey === today).length;
-      if (todayCount >= rule.dailyLimit) {
-        return showToast(`${rule.label} limit: din mein ${rule.dailyLimit} withdrawal allowed hai.`, true);
-      }
+      if (todayCount >= rule.dailyLimit) return showToast(`${rule.label} limit: din mein ${rule.dailyLimit} withdrawal allowed hai.`, true);
 
       const fee = Math.round((amt * rule.feePct) / 100);
       const net = amt - fee;
 
-      user.balance -= amt;
+      user.balance = Number(user.balance || 0) - amt;
       user.totalWithdrawn = Number(user.totalWithdrawn || 0) + amt;
       user.withdrawals = user.withdrawals || [];
       user.withdrawals.unshift({
@@ -2036,12 +1937,7 @@
         date: getNowISTString()
       });
       user.activities = user.activities || [];
-      user.activities.unshift({
-        title: `Withdraw Request (${rule.label})`,
-        amount: -amt,
-        type: 'withdraw',
-        date: getNowISTString()
-      });
+      user.activities.unshift({ title: `Withdraw Request (${rule.label})`, amount: -amt, type: 'withdraw', date: getNowISTString() });
 
       if (input) input.value = 0;
       saveUser(user);
@@ -2050,7 +1946,6 @@
       switchWithdrawTab('history');
     }
 
-    // ---------- UI RENDERING ----------
     function renderWithdrawHistory() {
       const user = getCurrentUser();
       const box = document.getElementById('wd-history-view');
@@ -2104,24 +1999,23 @@
       const user = getCurrentUser();
       if (!user) return;
 
-      const totalBal = Number(user.balance || 0);
+      const recBal = Number(user.rechargeBalance || 0);
+      const mainBal = Number(user.balance || 0);
+      const displayBal = mainBal + recBal;
       const masked = '+91 ' + user.phone.slice(0, 3) + '****' + user.phone.slice(-3);
 
-      // Home header greeting & balance
       const homeSub = document.querySelector('#screen-home .brand-sub');
       if (homeSub) homeSub.innerText = `⚡ Hello, ${user.phone} (${user.vipTier || 'VIP0'})`;
       const balAmt = document.querySelector('#screen-home .bal-amount');
-      if (balAmt) balAmt.innerText = `₹${totalBal.toFixed(2)}`;
+      if (balAmt) balAmt.innerText = `₹${displayBal.toFixed(2)}`;
       const homeDep = document.querySelector('#screen-home .bal-stat-box strong');
-      if (homeDep) homeDep.innerText = `₹${Number(user.rechargeBalance || 0)}`;
+      if (homeDep) homeDep.innerText = `₹${recBal.toLocaleString('en-IN')}`;
 
-      // Recharge screen balance
       const recHero = document.querySelector('#screen-recharge .money-hero-card div div');
-      if (recHero) recHero.innerText = `₹${totalBal.toFixed(2)}`;
+      if (recHero) recHero.innerText = `₹${displayBal.toFixed(2)}`;
 
-      // Withdraw screen available & bank status
       const wdAvail = document.querySelector('#wd-form-view strong');
-      if (wdAvail) wdAvail.innerText = `₹${totalBal.toFixed(2)}`;
+      if (wdAvail) wdAvail.innerText = `₹${mainBal.toFixed(2)}`;
       const bankTitle = document.querySelector('#wd-form-view .feature-card h4');
       const bankSub = document.querySelector('#wd-form-view .feature-card small');
       if (bankTitle && bankSub) {
@@ -2134,78 +2028,25 @@
         }
       }
 
-      // Account screen phone & balances
       const accPhone = document.querySelector('#screen-account .country-code');
       if (accPhone) accPhone.innerText = `${masked} · ${user.vipTier || 'VIP0'}`;
 
-      // Team ref code & full referral link
-      const fullRefLink = getReferralLink(user);
       const codeEl = document.querySelector('#screen-team .code-text');
       if (codeEl && user.refCode) codeEl.innerText = user.refCode;
-
-      const copyCodeBtn = document.querySelector('#screen-team .copy-pill');
-      if (copyCodeBtn) copyCodeBtn.setAttribute('onclick', 'copyReferralLink()');
-
-      const refLinkSpan = document.querySelector('#screen-team .fa-link + span');
-      if (refLinkSpan) refLinkSpan.innerText = fullRefLink;
-
-      const refLinkCopyIcon = document.querySelector('#screen-team .fa-link + span + i');
-      if (refLinkCopyIcon) refLinkCopyIcon.setAttribute('onclick', 'copyReferralLink()');
-
-      // Update share modal copy link & message
-      const shareCopyRow = document.querySelector('#modal-share .share-row:last-of-type');
-      if (shareCopyRow) shareCopyRow.setAttribute('onclick', "copyReferralLink(); closeModal('modal-share');");
 
       renderWithdrawHistory();
       renderOrdersList();
     }
 
-    // ---------- WIRE UP EXISTING BUTTONS & INIT ----------
-    function wireButtons() {
-      const suBtn = document.querySelector('#form-signup .btn-primary');
-      if (suBtn) suBtn.setAttribute('onclick', 'handleSignup()');
-
-      const liBtn = document.querySelector('#form-login .btn-primary');
-      if (liBtn) liBtn.setAttribute('onclick', 'handleLogin()');
-
-      const logoutBtn = document.querySelector('#screen-account .btn-outline');
-      if (logoutBtn) logoutBtn.setAttribute('onclick', 'handleLogout()');
-
-      const addBankCard = document.querySelector('#wd-form-view .feature-card');
-      if (addBankCard) addBankCard.setAttribute('onclick', 'openBankModal()');
-
-      const accBankQa = document.querySelector('#screen-account .qa-grid .qa-card');
-      if (accBankQa) accBankQa.setAttribute('onclick', 'openBankModal()');
-
-      const payBar = document.querySelector('#screen-recharge .sticky-pay-bar');
-      if (payBar) payBar.setAttribute('onclick', 'handleRechargeContinue()');
-
-      const cashOutBar = document.querySelector('#wd-form-view .sticky-pay-bar');
-      if (cashOutBar) cashOutBar.setAttribute('onclick', 'handleWithdrawSubmit()');
-
-      // Buy buttons on Products screen
-      const normalBuy = document.querySelector('#plans-normal .btn-primary');
-      if (normalBuy) normalBuy.setAttribute('onclick', "buyPlan('offer720')");
-      const vipBuy = document.querySelector('#plans-vip .btn-primary');
-      if (vipBuy) vipBuy.setAttribute('onclick', "buyPlan('vip600')");
-      const homeBuy = document.querySelector('#screen-home .card .btn-primary');
-      if (homeBuy) homeBuy.setAttribute('onclick', "buyPlan('offer720')");
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      wireButtons();
+    window.addEventListener('DOMContentLoaded', async () => {
       const user = getCurrentUser();
       if (user) {
-        if (applyDailyIncomeIfDue(user)) {
+        const synced = await pullUserFromFirebase(user.phone);
+        const activeUser = synced || user;
+        if (applyDailyIncomeIfDue(activeUser)) {
           showToast('Raat 12:00 baje ki daily income add ho gayi!');
         }
-        // Page refresh par logout nahi hoga aur jis page par the wahi khulega
-        const lastScreen = localStorage.getItem(STORAGE_LAST_SCREEN);
-        if (lastScreen && document.getElementById(lastScreen) && lastScreen !== 'screen-auth') {
-          showScreen(lastScreen);
-        } else {
-          showScreen('screen-home');
-        }
+        showScreen('screen-home');
       } else {
         const rem = localStorage.getItem(STORAGE_REMEMBER);
         if (rem) {
