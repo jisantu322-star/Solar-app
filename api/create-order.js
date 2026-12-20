@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-function buildSign(params, key) {
+function makeSign(params, secretKey) {
   const sortedKeys = Object.keys(params)
     .filter(
       (k) =>
@@ -11,8 +11,8 @@ function buildSign(params, key) {
         k !== "sign_type"
     )
     .sort();
-  const base = sortedKeys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${key}`;
-  return crypto.createHash("md5").update(base).digest("hex").toLowerCase();
+  const str = sortedKeys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${secretKey}`;
+  return crypto.createHash("md5").update(str).digest("hex");
 }
 
 function extractPayUrl(gwJson) {
@@ -46,21 +46,23 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { amount, phone } = req.body || {};
+    const { amount, phone, userId, orderId } = req.body || {};
     const numAmount = Number(amount);
     const cleanPhone = String(phone || "").replace(/\D/g, "");
 
     if (!numAmount || numAmount < 250) {
       return res.status(400).json({ ok: false, msg: "Minimum recharge ₹250 hai" });
     }
-    if (!cleanPhone) {
+    if (!cleanPhone && !userId) {
       return res.status(400).json({ ok: false, msg: "Phone number required" });
     }
 
-    const mchId = process.env.WATCHPAY_MCH_ID;
-    const payKey = process.env.WATCHPAY_PAY_KEY;
-    const payUrl = process.env.WATCHPAY_PAY_URL || "https://api.wataiglobal.com/pay/web";
-    const payType = process.env.WATCHPAY_PAY_TYPE || "101";
+    const watchpayDomain = (
+      process.env.WATCHPAY_DOMAIN || "https://api.wataiglobal.com"
+    ).replace(/\/+$/, "");
+    const mchId = (process.env.WATCHPAY_MCH_ID || "").trim();
+    const payKey = (process.env.WATCHPAY_PAY_KEY || "").trim();
+    const payType = (process.env.WATCHPAY_PAY_TYPE || "101").trim();
 
     if (!mchId || !payKey) {
       return res.status(500).json({
@@ -71,40 +73,36 @@ export default async function handler(req, res) {
 
     const proto = req.headers["x-forwarded-proto"] || "https";
     const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const notifyUrl = process.env.WATCHPAY_NOTIFY_URL || `${proto}://${host}/api/webhook`;
-    const mchOrderNo = `SOL${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+    const siteUrl = `${proto}://${host}`;
+    const notifyUrl = process.env.WATCHPAY_NOTIFY_URL || `${siteUrl}/api/webhook`;
+    const mchOrderNo = orderId || `SOL_${cleanPhone || userId}_${Date.now()}`;
+    const now = new Date().toISOString().replace("T", " ").substring(0, 19);
 
     const payload = {
+      version: "1.0",
       mch_id: mchId,
+      notify_url: notifyUrl,
+      page_url: `${siteUrl}/`,
       mch_order_no: mchOrderNo,
       pay_type: payType,
       trade_amount: numAmount.toFixed(2),
-      order_date: new Date().toISOString().slice(0, 19).replace("T", " "),
-      notify_url: notifyUrl,
-      goods_name: `Solar Recharge ${cleanPhone}`,
-      attach: cleanPhone
+      order_date: now,
+      goods_name: "Solar Recharge"
     };
 
-    payload.sign = buildSign(payload, payKey);
+    payload.sign = makeSign(payload, payKey);
     payload.sign_type = "MD5";
 
-    const formBody = new URLSearchParams(
-      Object.fromEntries(
-        Object.entries(payload).map(([k, v]) => [k, String(v)])
-      )
-    );
+    const formBody = new URLSearchParams(payload).toString();
+    const endpoint = process.env.WATCHPAY_PAY_URL || `${watchpayDomain}/pay/web`;
 
-    const gwRes = await fetch(payUrl, {
+    const apiRes = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json, text/plain, */*",
-        "User-Agent": "Mozilla/5.0"
-      },
-      body: formBody.toString()
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formBody
     });
 
-    const rawText = await gwRes.text();
+    const rawText = await apiRes.text();
     let gwJson = {};
     try {
       gwJson = JSON.parse(rawText);
@@ -116,7 +114,7 @@ export default async function handler(req, res) {
     const msg = gwJson.msg || gwJson.message || gwJson.errorMsg || gwJson.error || "";
 
     console.log("WATCHPAY_RESP", {
-      httpStatus: gwRes.status,
+      httpStatus: apiRes.status,
       payUrlFound: Boolean(payLink),
       gwJson
     });
