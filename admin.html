@@ -13,14 +13,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyB8COx-rDvqsOdlvYEnLcnE9RML8bdzV34",
-      authDomain: "milkberry-app.firebaseapp.com",
-      databaseURL: "https://milkberry-app-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "milkberry-app",
-      storageBucket: "milkberry-app.firebasestorage.app",
-      messagingSenderId: "139371584536",
-      appId: "1:139371584536:web:f7b9ddba1f5c1aaf52776d",
-      measurementId: "G-RG8Z2Q5ES4"
+      databaseURL: "https://solar-a557f-default-rtdb.firebaseio.com",
+      projectId: "solar-a557f"
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
@@ -432,7 +426,6 @@
       <button class="nav-item" onclick="showTab('redeem', 'Redeem Code', this)">🎟️ Redeem Code</button>
       <button class="nav-item" onclick="showTab('spin', 'Scratch Card', this)">⚡ Scratch Card</button>
       <button class="nav-item" onclick="showTab('gateways', 'Payment Gateways', this)">🏦 Gateways</button>
-      <button class="nav-item" onclick="showTab('appcontent', 'App Content (Index)', this)">📱 App Content (Index)</button>
       <button class="nav-item" onclick="showTab('settings', 'Settings', this)">⚙️ Settings</button>
     </nav>
   </aside>
@@ -696,6 +689,7 @@
                   <th>Name</th>
                   <th>Merchant ID</th>
                   <th>API Key</th>
+                  <th>Pay Type</th>
                   <th>Min Amount</th>
                   <th>Active</th>
                   <th>Actions</th>
@@ -706,6 +700,7 @@
                   <td><strong>WatchPay</strong></td>
                   <td id="gw-mchid">Not set</td>
                   <td id="gw-apikey">Not set</td>
+                  <td id="gw-paytype">101</td>
                   <td id="gw-minamt">₹250</td>
                   <td>
                     <label class="switch">
@@ -722,114 +717,6 @@
             </table>
           </div>
         </div>
-      </section>
-
-      <!-- 10B. APP CONTENT (INDEX.HTML FULL EDIT) -->
-      <section id="tab-appcontent" class="section">
-
-        <!-- Recharge Page Settings -->
-        <div class="settings-card">
-          <div class="settings-card-head">💳 Recharge / Add Money Page Settings</div>
-          <div class="settings-card-body">
-            <form onsubmit="saveRechargePageSettings(event)">
-              <div class="form-grid">
-                <div class="field"><label>Minimum Recharge (₹)</label><input id="apMinRec" type="number" value="250" /></div>
-                <div class="field"><label>Payment Channel Name</label><input id="apChanName" value="Channel A" /></div>
-                <div class="field"><label>Channel Subtitle</label><input id="apChanSub" value="Fast lane" /></div>
-                <div class="field"><label>Quick Chips (comma separated)</label><input id="apQuickChips" value="500, 1000, 2000" /></div>
-              </div>
-              <div class="field" style="margin-top:12px;">
-                <label>Amount Grid Pills (comma separated)</label>
-                <input id="apAmtGrid" value="720, 285, 520, 1000, 2000, 4785, 5785, 6785" />
-              </div>
-              <div class="field" style="margin-top:12px;">
-                <label>HOT Tag Amount (₹)</label>
-                <input id="apHotAmt" type="number" value="520" />
-              </div>
-              <button type="submit" class="settings-btn">💾 Save Recharge Page Settings</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Home Dashboard & Payout Rules -->
-        <div class="settings-card">
-          <div class="settings-card-head">🏠 Home &amp; Cash Out Rules Editor</div>
-          <div class="settings-card-body">
-            <form onsubmit="saveHomeWithdrawRules(event)">
-              <div class="form-grid">
-                <div class="field"><label>Payout Time Text (Home)</label><input id="apPayoutTime" value="1–3 hrs" /></div>
-                <div class="field"><label>Cash Out Window</label><input id="apWdWindow" value="00:00 – 23:59" /></div>
-                <div class="field"><label>Minimum Cash Out (₹)</label><input id="apMinWd" type="number" value="120" /></div>
-                <div class="field"><label>VIP 2 Min Cash Out (₹)</label><input id="apVip2MinWd" type="number" value="100" /></div>
-                <div class="field"><label>Normal Daily Withdraw Limit</label><input id="apNormLimit" type="number" value="1" /></div>
-                <div class="field"><label>VIP 1 / VIP 2 Daily Limit</label><input id="apVipLimit" value="2 / 3" /></div>
-              </div>
-              <div class="field" style="margin-top:12px;">
-                <label>Cash Out Processing Text</label>
-                <input id="apWdProcText" value="12–24 hours" />
-              </div>
-              <button type="submit" class="settings-btn">💾 Save Home &amp; Cash Out Rules</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Daily Income & Auto Cron Settings -->
-        <div class="settings-card">
-          <div class="settings-card-head">🕛 Daily Income (12:00 AM IST) Settings</div>
-          <div class="settings-card-body">
-            <form onsubmit="saveDailyIncomeSettings(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label>Auto Daily Income Status</label>
-                  <select id="apDailyEnabled">
-                    <option value="true">Enabled (Auto at 12:00 AM IST)</option>
-                    <option value="false">Disabled</option>
-                  </select>
-                </div>
-                <div class="field"><label>Credit Time (IST)</label><input id="apDailyTime" value="00:00 IST" /></div>
-              </div>
-              <div class="info-banner">ℹ️ Raat 12:00 baje (IST) active orders par daily income automatically credit hoti hai.</div>
-              <button type="submit" class="settings-btn">💾 Save Daily Income Settings</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- App Download & About Us -->
-        <div class="settings-card">
-          <div class="settings-card-head">ℹ️ About Us &amp; App Download Link</div>
-          <div class="settings-card-body">
-            <form onsubmit="saveAboutAppSettings(event)">
-              <div class="form-grid">
-                <div class="field"><label>Android APK / Download URL</label><input id="apApkUrl" placeholder="https://..." /></div>
-                <div class="field"><label>About Us Heading</label><input id="apAboutTitle" value="Welcome to Solar Power" /></div>
-              </div>
-              <div class="field" style="margin-top:12px;">
-                <label>About Us Description</label>
-                <input id="apAboutDesc" value="Everything you need in one place — your products, daily check-in, team and account, all inside the Solar Power app." />
-              </div>
-              <button type="submit" class="settings-btn">💾 Save About &amp; Download Settings</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Customer Care & FAQs Editor -->
-        <div class="settings-card">
-          <div class="settings-card-head">❓ Customer Care FAQs Editor</div>
-          <div class="settings-card-body">
-            <form onsubmit="addOrSaveFaq(event)" style="margin-bottom:14px;">
-              <div class="field" style="margin-bottom:10px;"><label>Question</label><input id="faqQ" required placeholder="e.g. How can I add balance to my account?" /></div>
-              <div class="field" style="margin-bottom:10px;"><label>Answer</label><input id="faqA" required placeholder="Enter answer text..." /></div>
-              <button type="submit" class="btn btn-primary">+ Add FAQ</button>
-            </form>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>#</th><th>Question</th><th>Answer</th><th>Action</th></tr></thead>
-                <tbody id="faqTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
       </section>
 
       <!-- 11. SYSTEM SETTINGS -->
@@ -1136,6 +1023,10 @@
         <div class="field" style="margin-bottom:12px;">
           <label>API Key</label>
           <input id="input-apikey" type="text" required placeholder="Enter WatchPay Pay Key" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Pay Type / Channel</label>
+          <input id="input-paytype" type="text" value="101" placeholder="101" />
         </div>
         <div class="field" style="margin-bottom:16px;">
           <label>Minimum Recharge Amount (₹)</label>
@@ -1673,18 +1564,27 @@
     // ===== PAYMENT GATEWAYS (WatchPay) =====
     function loadGateway() {
       db.ref('gateways/watchpay').on('value', (snap) => {
-        const data = snap.val() || { mchId: '', apiKey: '', minAmount: 250, active: false };
-        document.getElementById('gw-mchid').textContent = data.mchId || 'Not set';
-        document.getElementById('gw-apikey').textContent = data.apiKey ? ('••••••' + data.apiKey.slice(-6)) : 'Not set';
-        document.getElementById('gw-minamt').textContent = fmt(data.minAmount || 250);
-        document.getElementById('gw-active').checked = !!data.active;
-        const stEl = document.getElementById('gw-status-text');
-        stEl.textContent = data.active ? 'ON' : 'OFF';
-        stEl.style.color = data.active ? '#10b981' : '#64748b';
+        const data = snap.val() || {};
+        const mchId = data.mchId || data.merchantId || '';
+        const apiKey = data.apiKey || '';
+        const payType = data.payType || '101';
+        const minAmount = Number(data.minAmount ?? data.minRecharge ?? 250);
+        const isActive = Boolean(data.active ?? data.enabled ?? false);
 
-        document.getElementById('input-mchid').value = data.mchId || '';
-        document.getElementById('input-apikey').value = data.apiKey || '';
-        document.getElementById('input-minamt').value = data.minAmount || 250;
+        document.getElementById('gw-mchid').textContent = mchId || 'Not set';
+        document.getElementById('gw-apikey').textContent = apiKey ? ('••••••' + apiKey.slice(-6)) : 'Not set';
+        document.getElementById('gw-paytype').textContent = payType;
+        document.getElementById('gw-minamt').textContent = fmt(minAmount);
+        document.getElementById('gw-active').checked = isActive;
+
+        const stEl = document.getElementById('gw-status-text');
+        stEl.textContent = isActive ? 'ON' : 'OFF';
+        stEl.style.color = isActive ? '#10b981' : '#64748b';
+
+        document.getElementById('input-mchid').value = mchId;
+        document.getElementById('input-apikey').value = apiKey;
+        document.getElementById('input-paytype').value = payType;
+        document.getElementById('input-minamt').value = minAmount;
       });
     }
     function openGatewayModal() {
@@ -1694,16 +1594,29 @@
       e.preventDefault();
       const mchId = document.getElementById('input-mchid').value.trim();
       const apiKey = document.getElementById('input-apikey').value.trim();
+      const payType = document.getElementById('input-paytype').value.trim() || '101';
       const minAmount = Number(document.getElementById('input-minamt').value || 250);
       if (!mchId || !apiKey) { showToast('Enter both Merchant ID and API Key'); return; }
       if (minAmount < 1) { showToast('Enter a valid minimum amount'); return; }
-      db.ref('gateways/watchpay').update({ mchId, apiKey, minAmount }).then(() => {
+      db.ref('gateways/watchpay').update({
+        mchId,
+        merchantId: mchId,
+        apiKey,
+        payType,
+        minAmount,
+        minRecharge: minAmount,
+        updatedAt: new Date().toISOString()
+      }).then(() => {
         closeModal('gatewayModal');
         showToast('WatchPay gateway updated live!');
       });
     }
     function toggleGatewayActive(isActive) {
-      db.ref('gateways/watchpay').update({ active: isActive }).then(() => {
+      db.ref('gateways/watchpay').update({
+        active: isActive,
+        enabled: isActive,
+        updatedAt: new Date().toISOString()
+      }).then(() => {
         showToast(`WatchPay turned ${isActive ? 'ON' : 'OFF'}`);
       });
     }
@@ -1906,129 +1819,6 @@
       db.ref('settings/missions').set(missions);
       showToast('Activity milestone settings updated!');
     }
-
-    // ===== APP CONTENT (INDEX.HTML FULL EDIT) =====
-    let faqsList = [
-      { q: "01. How can I add balance to my account?", a: "Tap Recharge, enter the amount, pick a payment option and confirm. Funds appear in your Deposit Balance once verified." },
-      { q: "02. What's the smallest amount I can withdraw?", a: "The minimum withdrawal amount is ₹120 with a 0% service fee." },
-      { q: "03. Where do I add my bank details?", a: "Go to My Account → Bank details or open Cash Out and tap Add bank account." }
-    ];
-
-    function renderFaqsTable() {
-      const tbody = document.getElementById('faqTableBody');
-      if (!tbody) return;
-      tbody.innerHTML = faqsList.map((f, i) => `
-        <tr>
-          <td><strong>${i + 1}</strong></td>
-          <td>${f.q}</td>
-          <td>${f.a}</td>
-          <td><button class="btn btn-danger" onclick="deleteFaq(${i})">Delete</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function addOrSaveFaq(e) {
-      e.preventDefault();
-      const q = document.getElementById('faqQ').value.trim();
-      const a = document.getElementById('faqA').value.trim();
-      if (!q || !a) return;
-      faqsList.push({ q, a });
-      db.ref('settings/faqs').set(faqsList);
-      e.target.reset();
-      renderFaqsTable();
-      showToast('FAQ added & synced to Firebase!');
-    }
-
-    function deleteFaq(i) {
-      faqsList.splice(i, 1);
-      db.ref('settings/faqs').set(faqsList);
-      renderFaqsTable();
-      showToast('FAQ deleted!');
-    }
-
-    function saveRechargePageSettings(e) {
-      e.preventDefault();
-      db.ref('settings/rechargePage').set({
-        minRecharge: Number(document.getElementById('apMinRec').value || 250),
-        channelName: document.getElementById('apChanName').value.trim(),
-        channelSub: document.getElementById('apChanSub').value.trim(),
-        quickChips: document.getElementById('apQuickChips').value.split(',').map(x => Number(x.trim())).filter(Boolean),
-        amountGrid: document.getElementById('apAmtGrid').value.split(',').map(x => Number(x.trim())).filter(Boolean),
-        hotAmount: Number(document.getElementById('apHotAmt').value || 520)
-      });
-      showToast('Recharge page settings updated live!');
-    }
-
-    function saveHomeWithdrawRules(e) {
-      e.preventDefault();
-      db.ref('settings/appRules').set({
-        payoutTime: document.getElementById('apPayoutTime').value.trim(),
-        withdrawWindow: document.getElementById('apWdWindow').value.trim(),
-        minWithdraw: Number(document.getElementById('apMinWd').value || 120),
-        vip2MinWithdraw: Number(document.getElementById('apVip2MinWd').value || 100),
-        normalDailyLimit: Number(document.getElementById('apNormLimit').value || 1),
-        vipDailyLimits: document.getElementById('apVipLimit').value.trim(),
-        processingText: document.getElementById('apWdProcText').value.trim()
-      });
-      showToast('Home & Cash Out rules updated!');
-    }
-
-    function saveDailyIncomeSettings(e) {
-      e.preventDefault();
-      db.ref('settings/dailyIncome').set({
-        enabled: document.getElementById('apDailyEnabled').value === 'true',
-        creditTimeIST: document.getElementById('apDailyTime').value.trim()
-      });
-      showToast('Daily income settings updated!');
-    }
-
-    function saveAboutAppSettings(e) {
-      e.preventDefault();
-      db.ref('settings/about').set({
-        apkUrl: document.getElementById('apApkUrl').value.trim(),
-        title: document.getElementById('apAboutTitle').value.trim(),
-        description: document.getElementById('apAboutDesc').value.trim()
-      });
-      showToast('About Us & Download link saved!');
-    }
-
-    // Load App Content from Firebase
-    db.ref('settings/rechargePage').once('value').then(s => {
-      const d = s.val() || {};
-      if (d.minRecharge !== undefined) document.getElementById('apMinRec').value = d.minRecharge;
-      if (d.channelName) document.getElementById('apChanName').value = d.channelName;
-      if (d.channelSub) document.getElementById('apChanSub').value = d.channelSub;
-      if (Array.isArray(d.quickChips)) document.getElementById('apQuickChips').value = d.quickChips.join(', ');
-      if (Array.isArray(d.amountGrid)) document.getElementById('apAmtGrid').value = d.amountGrid.join(', ');
-      if (d.hotAmount !== undefined) document.getElementById('apHotAmt').value = d.hotAmount;
-    });
-    db.ref('settings/appRules').once('value').then(s => {
-      const d = s.val() || {};
-      if (d.payoutTime) document.getElementById('apPayoutTime').value = d.payoutTime;
-      if (d.withdrawWindow) document.getElementById('apWdWindow').value = d.withdrawWindow;
-      if (d.minWithdraw !== undefined) document.getElementById('apMinWd').value = d.minWithdraw;
-      if (d.vip2MinWithdraw !== undefined) document.getElementById('apVip2MinWd').value = d.vip2MinWithdraw;
-      if (d.normalDailyLimit !== undefined) document.getElementById('apNormLimit').value = d.normalDailyLimit;
-      if (d.vipDailyLimits) document.getElementById('apVipLimit').value = d.vipDailyLimits;
-      if (d.processingText) document.getElementById('apWdProcText').value = d.processingText;
-    });
-    db.ref('settings/dailyIncome').once('value').then(s => {
-      const d = s.val() || {};
-      if (d.enabled !== undefined) document.getElementById('apDailyEnabled').value = String(d.enabled);
-      if (d.creditTimeIST) document.getElementById('apDailyTime').value = d.creditTimeIST;
-    });
-    db.ref('settings/about').once('value').then(s => {
-      const d = s.val() || {};
-      if (d.apkUrl) document.getElementById('apApkUrl').value = d.apkUrl;
-      if (d.title) document.getElementById('apAboutTitle').value = d.title;
-      if (d.description) document.getElementById('apAboutDesc').value = d.description;
-    });
-    db.ref('settings/faqs').once('value').then(s => {
-      const d = s.val();
-      if (d) { faqsList = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); }
-      renderFaqsTable();
-    });
-    renderFaqsTable();
   </script>
 </body>
 </html>
