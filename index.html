@@ -499,6 +499,113 @@
     .welcome-perk small { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
     .welcome-cta { width: 100%; border: none; border-radius: 15px; padding: 13px 16px; background: linear-gradient(90deg, #065a82 0%, #0284c7 55%, #0b6e99 100%); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; position: relative; overflow: hidden; margin-top: 6px; animation: pulseGlowBlue 2.3s ease-in-out infinite; }
 
+    .wd-dark-card {
+      background: linear-gradient(145deg, #062235 0%, #09324b 65%, #07263b 100%);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      color: #e6f4ff;
+      box-shadow: 0 10px 26px rgba(3, 18, 30, 0.35);
+    }
+    .wd-dark-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .wd-dark-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #a7f3d0;
+    }
+    .wd-dark-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .wd-dark-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .wd-dark-status.pending {
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .wd-dark-status.processing {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #38bdf8;
+      background: rgba(2, 132, 199, 0.18);
+    }
+    .wd-dark-status.rejected {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .wd-dark-amt {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+    }
+    .wd-dark-amt .rupee {
+      color: #22c55e;
+      margin-right: 2px;
+    }
+    .wd-dark-mid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9ec5dc;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .wd-dark-bank-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wd-dark-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11px;
+      font-weight: 700;
+      color: #94b8cf;
+    }
+    .wd-dark-foot span strong {
+      color: #34d399;
+      font-weight: 800;
+    }
     .empty-state { text-align: center; padding: 34px 16px; }
     .empty-icon { width: 64px; height: 64px; border-radius: 18px; background: #eef6fc; color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px; box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
 
@@ -1635,7 +1742,37 @@
     function renderWithdrawHistory() {
       const list = getCurrentUser()?.withdrawals || [];
       const box = document.getElementById('wd-history-view');
-      box.innerHTML = list.length ? list.map(w => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:14px;">₹${Number(w.amount).toLocaleString('en-IN')} (${w.vip || 'Normal'})</strong><small style="display:block;color:var(--text-muted);font-weight:600;">${w.bank} · ${w.date}</small></div><span class="country-code" style="background:#fef3c7;color:#b45309;">${w.status}</span></div>`).join('') : `<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></div><h3>No Records Yet</h3><p style="font-size:12px;color:var(--text-muted);">Your withdrawal history will appear here.</p></div>`;
+      box.innerHTML = list.length ? list.map(w => {
+        const amt = Number(w.amount || 0);
+        const feePct = Number(w.feePct ?? 0);
+        const feeAmt = Number(w.fee ?? (amt * feePct / 100));
+        const netAmt = Math.max(0, amt - feeAmt);
+        const rawStatus = String(w.status || 'Pending').trim();
+        const stLower = rawStatus.toLowerCase();
+        const badgeClass = stLower.includes('pend') ? 'pending' : (stLower.includes('proc') ? 'processing' : (stLower.includes('rej') ? 'rejected' : ''));
+        const statusLabel = (stLower === 'approved' || stLower === 'done' || stLower === 'paid') ? 'SUCCESS' : rawStatus.toUpperCase();
+        const rawId = String(w.withdrawId || w.id || '').replace(/\D/g, '');
+        const shortId = rawId ? `#${rawId.slice(-7)}` : '#000000';
+        const bankLabel = w.bank || w.bankName || '-';
+        return `
+          <div class="wd-dark-card">
+            <div class="wd-dark-top">
+              <div class="wd-dark-type"><span class="wd-dark-dot"></span>WITHDRAW</div>
+              <span class="wd-dark-status ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="wd-dark-amt"><span class="rupee">-₹</span>${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div class="wd-dark-mid">
+              <span><i class="fa-regular fa-clock"></i> ${w.date || '-'}</span>
+              <span class="wd-dark-bank-pill">${bankLabel}</span>
+            </div>
+            <div class="wd-dark-foot">
+              <span>% Fee <strong>₹${feeAmt.toFixed(2)}</strong></span>
+              <span><i class="fa-solid fa-building-columns"></i> Net <strong>₹${netAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+              <span># ${shortId}</span>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></div><h3>No Records Yet</h3><p style="font-size:12px;color:var(--text-muted);">Your withdrawal history will appear here.</p></div>`;
     }
 
     function renderOrdersList() {
@@ -1687,7 +1824,8 @@
       refreshCaptcha();
       const params = new URLSearchParams(window.location.search);
       const refParam = (params.get('ref') || '').trim().toUpperCase();
-      if (refParam) {
+      const sessionPhone = getSessionPhone();
+      if (refParam && !sessionPhone) {
         const invInput = document.getElementById('su-invite');
         if (invInput) invInput.value = refParam;
         switchAuthTab('signup');
@@ -1696,9 +1834,8 @@
       updateWaterMilestone(0, 20);
       renderRechargeOptionsUI();
       renderPlansUI();
-      const sessionPhone = getSessionPhone();
       const user = getCurrentUser();
-      if (sessionPhone && !refParam) {
+      if (sessionPhone) {
         if (user) applyDailyIncomeIfDue(user);
         const savedScreen = localStorage.getItem(STORAGE_SCREEN) || 'screen-home';
         const validScreen = document.getElementById(savedScreen) ? savedScreen : 'screen-home';
