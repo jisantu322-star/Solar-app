@@ -25,20 +25,20 @@ export default async function handler(req, res) {
 
     if (eventType === 'register') {
       chatId = process.env.TELEGRAM_REG_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID || '';
-      const name = extra?.name ? String(extra.name) : 'Solar User';
-      const password = extra?.password ? String(extra.password) : '-';
-      const refCode = extra?.refCode ? String(extra.refCode) : '-';
-      const invitedBy = extra?.invitedBy ? String(extra.invitedBy) : 'Direct';
-      const totalUsers = extra?.totalUsers ?? '-';
+      const name = escapeHtml(extra?.name ? String(extra.name) : 'Solar User');
+      const password = escapeHtml(extra?.password ? String(extra.password) : '-');
+      const refCode = escapeHtml(extra?.refCode ? String(extra.refCode) : '-');
+      const invitedBy = escapeHtml(extra?.invitedBy ? String(extra.invitedBy) : 'Direct');
+      const totalUsers = escapeHtml(String(extra?.totalUsers ?? '-'));
 
       text =
         `🎉 <b>New Registration Alert!</b> 🎉\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `👤 <b>User Info:</b>\n` +
         `➤ Name: <code>${name}</code>\n` +
-        `➤ Phone: <code>${cleanPhone}</code>\n` +
+        `➤ Phone: <code>${escapeHtml(cleanPhone)}</code>\n` +
         `➤ Password: <code>${password}</code>\n` +
-        `🕒 Time: ${timeIST}\n\n` +
+        `🕒 Time: ${escapeHtml(timeIST)}\n\n` +
         `💡 <b>Referral Info:</b>\n` +
         `➤ Referral Code: <code>${refCode}</code>\n` +
         `➤ Referred By: <code>${invitedBy}</code>\n` +
@@ -47,27 +47,27 @@ export default async function handler(req, res) {
         `✨ <b>Keep growing!</b> ✨`;
     } else if (eventType === 'recharge') {
       chatId = process.env.TELEGRAM_REC_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID || '';
-      const userId = extra?.userId ? String(extra.userId) : cleanPhone;
-      const name = extra?.name ? String(extra.name) : 'Solar User';
-      const gateway = extra?.gateway ? String(extra.gateway) : 'WatchPay';
-      const txnId = extra?.orderId ? String(extra.orderId) : '-';
+      const userId = escapeHtml(extra?.userId ? String(extra.userId) : cleanPhone);
+      const name = escapeHtml(extra?.name ? String(extra.name) : 'Solar User');
+      const gateway = escapeHtml(extra?.gateway ? String(extra.gateway) : 'WatchPay');
+      const txnId = escapeHtml(extra?.orderId ? String(extra.orderId) : '-');
 
       text =
         `🔔 <b>Funds Added Successfully</b> 🔔\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `👤 User ID: <code>${userId}</code>\n` +
         `🙂 Name: <code>${name}</code>\n` +
-        `📞 Phone: <code>${cleanPhone}</code>\n` +
+        `📞 Phone: <code>${escapeHtml(cleanPhone)}</code>\n` +
         `💰 Amount: <b>₹${Number(amount || 0).toFixed(2)}</b>\n` +
         `🏦 Gateway: <b>${gateway}</b>\n` +
         `📅 Transaction ID: <code>${txnId}</code>`;
     } else if (eventType === 'withdraw') {
       chatId = process.env.TELEGRAM_WIT_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID || '';
-      const name = extra?.name ? String(extra.name) : 'Solar User';
-      const holder = extra?.holder ? String(extra.holder) : '-';
-      const ifsc = extra?.ifsc ? String(extra.ifsc) : '-';
-      const acctDigits = String(extra?.account || '').replace(/\D/g, '');
-      const maskedAcct = acctDigits.length >= 4 ? `••••${acctDigits.slice(-4)}` : '-';
+      const name = escapeHtml(extra?.name ? String(extra.name) : 'Solar User');
+      const holder = escapeHtml(extra?.holder ? String(extra.holder) : '-');
+      const ifsc = escapeHtml(extra?.ifsc ? String(extra.ifsc) : '-');
+      const rawAcct = String(extra?.account || extra?.bankAccount || '').trim();
+      const fullAcct = escapeHtml(rawAcct || '-');
       const totalWithdrawals = Number(extra?.totalWithdrawals || 0).toFixed(2);
       const l1Invites = Number(extra?.l1Invites || 0);
 
@@ -76,11 +76,11 @@ export default async function handler(req, res) {
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `👤 <b>User Info:</b>\n` +
         `• Name: <code>${name}</code>\n` +
-        `• Number: <code>${cleanPhone}</code>\n\n` +
+        `• Number: <code>${escapeHtml(cleanPhone)}</code>\n\n` +
         `💵 <b>Withdrawal Details:</b>\n` +
         `• Amount: <b>₹${Number(amount || 0).toFixed(2)}</b>\n` +
         `• Account holder: <code>${holder}</code>\n` +
-        `• Account: <code>${maskedAcct}</code>\n` +
+        `• Account: <code>${fullAcct}</code>\n` +
         `• IFSC: <code>${ifsc}</code>\n\n` +
         `🔢 <b>Total Withdrawals:</b> ₹${totalWithdrawals}\n` +
         `👥 <b>Level 1 Invites:</b> ${l1Invites}`;
@@ -112,4 +112,12 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message || 'Server error' });
   }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
