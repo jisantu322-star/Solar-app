@@ -369,7 +369,7 @@
 
     .plan-title { text-align: center; font-size: 16px; font-weight: 800; color: #0b5d85; margin-bottom: 9px; }
     .plan-banner { height: 132px; border-radius: 14px; background: linear-gradient(135deg, #063d63, #0284c7); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 10px; box-shadow: 0 0 20px rgba(2, 132, 199, 0.32); }
-    .plan-badge { position: absolute; top: 9px; left: 9px; background: rgba(6, 40, 77, 0.82); padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+    .plan-badge { position: absolute; top: 9px; left: 9px; background: rgba(6, 40, 77, 0.82); padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); z-index: 2; }
     .plan-badge.vip { background: var(--gold); color: #fff; box-shadow: 0 0 14px rgba(245, 158, 11, 0.65); }
     .plan-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .pm-box { background: #f4f8fc; border: 1px solid var(--border); border-radius: 11px; padding: 8px 3px; text-align: center; }
@@ -901,8 +901,8 @@
     };
 
     const PLANS = {
-      offer720: { id: 'offer720', name: 'Offer Plan–Daily Withdrawal', price: 720, daily: 4354, days: 2, type: 'normal', vipTier: 'VIP1' },
-      vip600:   { id: 'vip600',   name: 'Vip Special – Daily Withdrawal', price: 600, daily: 3806, days: 2, type: 'vip',    vipTier: 'VIP2' }
+      offer720: { id: 'offer720', name: 'Offer Plan–Daily Withdrawal', price: 720, daily: 4354, days: 2, type: 'normal', vipTier: 'VIP1', image: '' },
+      vip600:   { id: 'vip600',   name: 'Vip Special – Daily Withdrawal', price: 600, daily: 3806, days: 2, type: 'vip',    vipTier: 'VIP2', image: '' }
     };
 
     function getTodayIST() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); }
@@ -922,6 +922,18 @@
           body: JSON.stringify({ eventType, phone, amount, extra }),
         });
       } catch (_) {}
+    }
+
+    function getPlanImageUrl(plan) {
+      return String(plan?.image || plan?.imageUrl || plan?.img || plan?.photo || '').trim();
+    }
+
+    function renderPlanBanner(plan, badgeHtml, fallbackIconHtml) {
+      const imgUrl = getPlanImageUrl(plan);
+      if (imgUrl) {
+        return `<div class="plan-banner">${badgeHtml}<img src="${imgUrl}" alt="${plan?.name || 'Plan'}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" onerror="this.style.display='none';" /></div>`;
+      }
+      return `<div class="plan-banner">${badgeHtml}${fallbackIconHtml}</div>`;
     }
 
     function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '{}'); } catch (_) { return {}; } }
@@ -1024,13 +1036,27 @@
           : (plansData && typeof plansData === 'object' ? Object.values(plansData).filter(Boolean) : []);
         window.REMOTE_PLANS = planItems;
 
-        const firstNormal = planItems.find(p => p && p.type !== 'VIP');
-        const firstVip = planItems.find(p => p && p.type === 'VIP');
+        const firstNormal = planItems.find(p => p && String(p.type || '').toLowerCase() !== 'vip');
+        const firstVip = planItems.find(p => p && String(p.type || '').toLowerCase() === 'vip');
         if (firstNormal) {
-          PLANS.offer720 = { ...PLANS.offer720, name: firstNormal.name, price: Number(firstNormal.price ?? PLANS.offer720.price), daily: Number(firstNormal.daily ?? PLANS.offer720.daily), days: Number(firstNormal.days ?? PLANS.offer720.days) };
+          PLANS.offer720 = {
+            ...PLANS.offer720,
+            name: firstNormal.name,
+            price: Number(firstNormal.price ?? PLANS.offer720.price),
+            daily: Number(firstNormal.daily ?? PLANS.offer720.daily),
+            days: Number(firstNormal.days ?? PLANS.offer720.days),
+            image: getPlanImageUrl(firstNormal)
+          };
         }
         if (firstVip) {
-          PLANS.vip600 = { ...PLANS.vip600, name: firstVip.name, price: Number(firstVip.price ?? PLANS.vip600.price), daily: Number(firstVip.daily ?? PLANS.vip600.daily), days: Number(firstVip.days ?? PLANS.vip600.days) };
+          PLANS.vip600 = {
+            ...PLANS.vip600,
+            name: firstVip.name,
+            price: Number(firstVip.price ?? PLANS.vip600.price),
+            daily: Number(firstVip.daily ?? PLANS.vip600.daily),
+            days: Number(firstVip.days ?? PLANS.vip600.days),
+            image: getPlanImageUrl(firstVip)
+          };
         }
 
         const brand = await brandRes.json();
@@ -1149,7 +1175,7 @@
       const price = Number(p.price || 0);
       const daily = Number(p.daily || 0);
       const days = Number(p.days || 1);
-      const vipTier = p.type === 'VIP' ? 'VIP2' : 'VIP1';
+      const vipTier = String(p.type || '').toLowerCase() === 'vip' ? 'VIP2' : 'VIP1';
       const available = Number(user.rechargeBalance || 0) + Number(user.balance || 0);
 
       if (available < price) {
@@ -1187,6 +1213,14 @@
       if (homeCard) {
         const titleEl = homeCard.querySelector('.plan-title');
         if (titleEl) titleEl.textContent = normal.name;
+        const bannerEl = homeCard.querySelector('.plan-banner');
+        if (bannerEl) {
+          bannerEl.outerHTML = renderPlanBanner(
+            normal,
+            '<span class="plan-badge"><i class="fa-solid fa-bolt"></i> FEATURED</span>',
+            '<i class="fa-solid fa-solar-panel" style="font-size:56px;opacity:0.9;"></i>'
+          );
+        }
         const hVals = homeCard.querySelectorAll('.pm-box strong');
         if (hVals[0]) hVals[0].textContent = fmtInt(normal.price);
         if (hVals[1]) hVals[1].textContent = fmtInt(normal.daily);
@@ -1196,8 +1230,8 @@
         if (hBtn) hBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Buy now (${fmtInt(normal.price)})`;
       }
 
-      const normalItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && p.type !== 'VIP');
-      const vipItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && p.type === 'VIP');
+      const normalItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && String(p.type || '').toLowerCase() !== 'vip');
+      const vipItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && String(p.type || '').toLowerCase() === 'vip');
 
       const normalBox = document.getElementById('plans-normal');
       if (normalBox && normalItems.length) {
@@ -1206,7 +1240,7 @@
           return `
             <div class="card">
               <div class="plan-title">${p.name}</div>
-              <div class="plan-banner"><span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span><i class="fa-solid fa-solar-panel" style="font-size:56px;"></i></div>
+              ${renderPlanBanner(p, '<span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span>', '<i class="fa-solid fa-solar-panel" style="font-size:56px;"></i>')}
               <div class="plan-metrics">
                 <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
                 <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
@@ -1226,7 +1260,7 @@
           return `
             <div class="card">
               <div class="plan-title">${p.name}</div>
-              <div class="plan-banner"><span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span><i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i></div>
+              ${renderPlanBanner(p, '<span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span>', '<i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i>')}
               <div class="plan-metrics">
                 <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
                 <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
