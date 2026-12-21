@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Solar Power - Clean Energy</title>
+  <link id="app-favicon" rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -893,6 +894,11 @@
     window.REMOTE_PLANS = [];
     window.REMOTE_USERS_MAP = {};
     window.CURRENT_TEAM_LEVEL = 1;
+    window.REMOTE_RECHARGE_SETTINGS = {
+      minRecharge: 250,
+      hotAmount: 520,
+      amounts: [720, 285, 520, 1000, 2000, 4785, 5785, 6785],
+    };
 
     const VIP_WITHDRAW_RULES = {
       VIP0: { label: 'Normal', min: 120, feePct: 0, dailyLimit: 1 },
@@ -934,6 +940,26 @@
         return `<div class="plan-banner">${badgeHtml}<img src="${imgUrl}" alt="${plan?.name || 'Plan'}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" onerror="this.style.display='none';" /></div>`;
       }
       return `<div class="plan-banner">${badgeHtml}${fallbackIconHtml}</div>`;
+    }
+
+    function renderRechargeOptionsUI() {
+      const cfg = window.REMOTE_RECHARGE_SETTINGS || {};
+      const minAmt = Math.max(1, Number(cfg.minRecharge || 250));
+      const hotAmt = Math.max(0, Number(cfg.hotAmount || 0));
+      const amounts = Array.isArray(cfg.amounts) && cfg.amounts.length
+        ? cfg.amounts.map(Number).filter(n => n > 0)
+        : [720, 285, 520, 1000, 2000, 4785, 5785, 6785];
+
+      const minEl = document.querySelector('#screen-recharge .min-box strong');
+      if (minEl) minEl.textContent = `₹${minAmt.toLocaleString('en-IN')}`;
+
+      const grid = document.querySelector('#screen-recharge .amount-grid');
+      if (grid) {
+        grid.innerHTML = amounts.map(amt => {
+          const isHot = hotAmt > 0 && amt === hotAmt;
+          return `<div class="amt-pill" onclick="setRecharge(${amt})">${isHot ? '<span class="hot-tag">HOT</span>' : ''}₹${amt.toLocaleString('en-IN')}</div>`;
+        }).join('');
+      }
     }
 
     function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '{}'); } catch (_) { return {}; } }
@@ -991,12 +1017,13 @@
       const phone = getSessionPhone();
 
       try {
-        const [allUsersRes, plansRes, brandRes, popRes, wdRes] = await Promise.all([
+        const [allUsersRes, plansRes, brandRes, popRes, wdRes, recCfgRes] = await Promise.all([
           fetch(`${base}/users.json`),
           fetch(`${base}/plans.json`),
           fetch(`${base}/settings/branding.json`),
           fetch(`${base}/settings/welcomePopup.json`),
-          fetch(`${base}/settings/withdrawal.json`)
+          fetch(`${base}/settings/withdrawal.json`),
+          fetch(`${base}/settings/recharge.json`)
         ]);
 
         const allUsersRaw = await allUsersRes.json();
@@ -1061,6 +1088,7 @@
 
         const brand = await brandRes.json();
         if (brand?.siteName) {
+          document.title = `${brand.siteName} - Clean Energy`;
           document.querySelectorAll('.brand-title').forEach(el => {
             if (el.closest('#screen-auth') || el.closest('#screen-home')) el.textContent = brand.siteName;
           });
@@ -1069,6 +1097,8 @@
           document.querySelectorAll('.brand-logo, .avatar-core').forEach(el => {
             el.innerHTML = `<img src="${brand.logoUrl}" alt="Logo" />`;
           });
+          const fav = document.getElementById('app-favicon');
+          if (fav) fav.href = brand.logoUrl;
         }
 
         const pop = await popRes.json();
@@ -1082,6 +1112,19 @@
           VIP_WITHDRAW_RULES.VIP0.feePct = Number(wd.feePercent || 0);
           VIP_WITHDRAW_RULES.VIP1.feePct = Number(wd.feePercent || 0);
           VIP_WITHDRAW_RULES.VIP2.feePct = Number(wd.feePercent || 0);
+        }
+
+        const recCfg = await recCfgRes.json();
+        if (recCfg && typeof recCfg === 'object') {
+          const parsedAmounts = Array.isArray(recCfg.amounts)
+            ? recCfg.amounts.map(Number).filter(n => n > 0)
+            : String(recCfg.amounts || '').split(',').map(s => Number(s.trim())).filter(n => n > 0);
+          window.REMOTE_RECHARGE_SETTINGS = {
+            minRecharge: Math.max(1, Number(recCfg.minRecharge || 250)),
+            hotAmount: Math.max(0, Number(recCfg.hotAmount || 0)),
+            amounts: parsedAmounts.length ? parsedAmounts : [720, 285, 520, 1000, 2000, 4785, 5785, 6785],
+          };
+          renderRechargeOptionsUI();
         }
 
         renderPlansUI();
@@ -1279,6 +1322,7 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
       window.scrollTo(0, 0);
+      renderRechargeOptionsUI();
       renderPlansUI();
       if (getCurrentUser()) renderAllUI();
     }
@@ -1441,8 +1485,9 @@
     }
 
     async function handleRechargeContinue() {
+      const minAmt = Math.max(1, Number(window.REMOTE_RECHARGE_SETTINGS?.minRecharge || 250));
       const amt = Number(document.getElementById('recharge-input').value || 0);
-      if (!amt || amt < 250) return showToast('Minimum recharge ₹250 hai!', true);
+      if (!amt || amt < minAmt) return showToast(`Minimum recharge ₹${minAmt} hai!`, true);
       const user = getCurrentUser(); if (!user) return;
       const btn = document.getElementById('pay-continue-btn'); btn.disabled = true;
       const orderId = `SP_${user.phone}_${Date.now()}`;
@@ -1508,6 +1553,7 @@
 
     function renderAllUI() {
       const user = getCurrentUser(); if (!user) return;
+      renderRechargeOptionsUI();
       renderPlansUI();
       const bal = Number(user.balance || 0);
       const masked = '+91 ' + maskPhone3And3(user.phone);
@@ -1541,6 +1587,7 @@
       }
 
       updateWaterMilestone(0, 20);
+      renderRechargeOptionsUI();
       renderPlansUI();
       const user = getCurrentUser();
       if (user && !refParam) {
