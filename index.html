@@ -1031,13 +1031,14 @@
       const phone = getSessionPhone();
 
       try {
-        const [allUsersRes, plansRes, brandRes, popRes, wdRes, recCfgRes] = await Promise.all([
+        const [allUsersRes, plansRes, brandRes, popRes, wdRes, recCfgRes, allWdRes] = await Promise.all([
           fetch(`${base}/users.json`),
           fetch(`${base}/plans.json`),
           fetch(`${base}/settings/branding.json`),
           fetch(`${base}/settings/welcomePopup.json`),
           fetch(`${base}/settings/withdrawal.json`),
-          fetch(`${base}/settings/recharge.json`)
+          fetch(`${base}/settings/recharge.json`),
+          fetch(`${base}/withdrawals.json`)
         ]);
 
         const allUsersRaw = await allUsersRes.json();
@@ -1071,6 +1072,50 @@
             teamCount: remoteUser.teamCount ?? localUser.teamCount ?? 0,
             vipTier: remoteUser.vipTier || (remoteUser.hasVip ? 'VIP1' : (localUser.vipTier || 'VIP0'))
           };
+          try {
+            const allWdRaw = await allWdRes.json();
+            if (allWdRaw && typeof allWdRaw === 'object') {
+              const wdEntries = Array.isArray(allWdRaw)
+                ? allWdRaw.map((v, idx) => [String(idx), v]).filter(([, v]) => v && typeof v === 'object')
+                : Object.entries(allWdRaw).filter(([, v]) => v && typeof v === 'object');
+              const userWdMap = new Map();
+              wdEntries.forEach(([k, v]) => {
+                const recPhone = String(v.phone || v.user || '').replace(/\D/g, '');
+                if (recPhone && recPhone === String(phone).replace(/\D/g, '')) {
+                  const wid = String(v.withdrawId || v.id || k);
+                  userWdMap.set(wid, v);
+                }
+              });
+              const localWds = Array.isArray(merged.withdrawals) ? merged.withdrawals : [];
+              const mergedWds = localWds.map((w, idx) => {
+                const wid = String(w?.withdrawId || w?.id || '');
+                const remoteMatch = (wid && userWdMap.get(wid)) ||
+                  [...userWdMap.values()].find(rv =>
+                    Number(rv.amount) === Number(w?.amount) &&
+                    (!w?.date || !rv?.date || String(rv.date) === String(w?.date))
+                  );
+                if (remoteMatch && remoteMatch.status) {
+                  return { ...w, id: w?.id || remoteMatch.withdrawId || remoteMatch.id || wid, withdrawId: w?.withdrawId || remoteMatch.withdrawId || wid, status: remoteMatch.status };
+                }
+                return w;
+              });
+              userWdMap.forEach((rv, wid) => {
+                const exists = mergedWds.some(w => String(w?.withdrawId || w?.id || '') === wid);
+                if (!exists) {
+                  mergedWds.unshift({
+                    id: rv.withdrawId || rv.id || wid,
+                    withdrawId: rv.withdrawId || rv.id || wid,
+                    amount: Number(rv.amount || 0),
+                    vip: rv.vip || 'Normal',
+                    bank: rv.bank || rv.method || '-',
+                    status: rv.status || 'Pending',
+                    date: rv.date || ''
+                  });
+                }
+              });
+              merged.withdrawals = mergedWds;
+            }
+          } catch (_) {}
           users[phone] = merged;
           saveUsers(users);
           if (merged.blocked) { handleLogout(); showToast('Account blocked by admin.', true); return; }
@@ -1147,7 +1192,17 @@
         }
 
         renderPlansUI();
-        if (getCurrentUser()) renderAllUI();
+        if (getCurrentUser()) {
+          renderAllUI();
+          const authEl = document.getElementById('screen-auth');
+          const params = new URLSearchParams(window.location.search);
+          const refParam = (params.get('ref') || '').trim().toUpperCase();
+          if (authEl?.classList.contains('active') && !refParam && getSessionPhone()) {
+            const savedScreen = localStorage.getItem(STORAGE_SCREEN) || 'screen-home';
+            const validScreen = document.getElementById(savedScreen) ? savedScreen : 'screen-home';
+            if (validScreen !== 'screen-auth') showScreen(validScreen);
+          }
+        }
       } catch (_) {}
     }
 
@@ -1337,7 +1392,7 @@
     }
 
     function showScreen(id) {
-      if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser()) { showToast('Pehle login karein!', true); id = 'screen-auth'; }
+      if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser() && !getSessionPhone()) { showToast('Pehle login karein!', true); id = 'screen-auth'; }
       if (id !== 'screen-auth') localStorage.setItem(STORAGE_SCREEN, id);
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
@@ -1534,11 +1589,11 @@
       if (Number(user.balance || 0) < amt) return showToast('Available balance kam hai!', true);
       user.balance -= amt; user.totalWithdrawn = Number(user.totalWithdrawn || 0) + amt;
       user.withdrawals = user.withdrawals || [];
-      user.withdrawals.unshift({ amount: amt, vip: rule.label, bank: `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`, status: 'Pending', date: getNowISTString() });
+      const withdrawId = `WD_${user.phone}_${Date.now()}`;
+      user.withdrawals.unshift({ id: withdrawId, withdrawId, amount: amt, vip: rule.label, bank: `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`, status: 'Pending', date: getNowISTString() });
       user.activities = user.activities || [];
       user.activities.unshift({ title: `Withdraw Request (${rule.label})`, amount: -amt, type: 'withdraw', date: getNowISTString() });
       document.getElementById('withdraw-input').value = 0;
-      const withdrawId = `WD_${user.phone}_${Date.now()}`;
       const bankSummary = `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`;
       const wdRecord = {
         id: withdrawId,
