@@ -52,6 +52,7 @@
       flex-direction: column;
     }
 
+    /* Header Gradient with Bokeh Particles */
     .hero-bg {
       background: radial-gradient(circle at 80% 20%, rgba(0, 180, 216, 0.34), transparent 45%),
                   linear-gradient(180deg, #041d38 0%, #083d63 62%, #0c5d87 100%);
@@ -183,10 +184,13 @@
       color: var(--teal);
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), 0 8px 20px rgba(0, 0, 0, 0.25);
       flex-shrink: 0;
+      overflow: hidden;
     }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; text-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
     .brand-sub { font-size: 12px; font-weight: 600; color: #d6ecff; margin-top: 2px; }
 
+    /* Curved Sheet */
     .sheet {
       background: var(--bg-light);
       border-radius: 24px 24px 0 0;
@@ -201,6 +205,7 @@
     .screen { display: none; flex-direction: column; min-height: 100vh; }
     .screen.active { display: flex; }
 
+    /* Segmented Tabs */
     .seg-tabs {
       display: flex;
       background: #edf4fa;
@@ -235,6 +240,7 @@
       box-shadow: 0 0 16px rgba(14, 165, 233, 0.45);
     }
 
+    /* Typography */
     .auth-heading { font-size: 19px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.3px; margin-bottom: 2px; }
     .auth-heading span { color: var(--cyan); }
     .auth-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; }
@@ -248,6 +254,7 @@
       box-shadow: 0 6px 20px rgba(10, 50, 90, 0.06);
     }
 
+    /* Form Fields */
     .input-card {
       display: flex;
       align-items: center;
@@ -292,6 +299,7 @@
       box-shadow: 0 0 18px rgba(14, 165, 233, 0.42);
     }
 
+    /* Buttons with Shimmer & Pulse Glow */
     .btn-primary {
       width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
       background: linear-gradient(90deg, #065a82 0%, #0284c7 50%, #09456b 100%);
@@ -336,11 +344,13 @@
     .feature-card h4 { font-size: 13.5px; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
     .feature-card p { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 
+    /* Section Head */
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 9px; }
     .section-head h3 { font-size: 15px; font-weight: 800; color: var(--text-dark); border-left: 4px solid var(--teal); padding-left: 8px; }
     .section-head a { font-size: 12.5px; color: var(--teal); font-weight: 800; cursor: pointer; }
     .step-num-circle { width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-right: 6px; box-shadow: 0 0 10px rgba(14, 165, 233, 0.45); }
 
+    /* Balance Card */
     .balance-card {
       background: linear-gradient(135deg, #ecf6fc 0%, #ffffff 100%);
       border: 1.5px solid #93d5f0; border-radius: 20px; padding: 16px;
@@ -365,6 +375,7 @@
     .action-btn strong { display: block; font-size: 13.5px; font-weight: 800; }
     .action-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.88; }
 
+    /* Plan Card */
     .plan-title { text-align: center; font-size: 16px; font-weight: 800; color: #0b5d85; margin-bottom: 9px; }
     .plan-banner { height: 132px; border-radius: 14px; background: linear-gradient(135deg, #063d63, #0284c7); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 10px; box-shadow: 0 0 20px rgba(2, 132, 199, 0.32); }
     .plan-badge { position: absolute; top: 9px; left: 9px; background: rgba(6, 40, 77, 0.82); padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
@@ -376,6 +387,7 @@
     .pm-box.highlight strong { color: var(--teal); }
     .pm-box small { font-size: 9.5px; color: var(--text-muted); font-weight: 800; }
 
+    /* Quick Access & Stats */
     .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
     .qa-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 10px; position: relative; cursor: pointer; box-shadow: 0 4px 16px rgba(14, 165, 233, 0.12); }
     .qa-card strong { font-size: 13.5px; font-weight: 800; color: var(--text-dark); }
@@ -388,6 +400,7 @@
     .stat-tile small { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
     .stat-tile strong { font-size: 15px; font-weight: 800; color: var(--text-dark); }
 
+    /* Add Money / Cash Out */
     .money-hero-card { background: linear-gradient(135deg, #064e78, #0b7ea8); color: #fff; border-radius: 18px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; box-shadow: 0 0 22px rgba(14, 165, 233, 0.38); }
     .min-box { background: #fff; color: var(--text-dark); padding: 7px 12px; border-radius: 11px; text-align: center; }
     .min-box small { display: block; font-size: 9.5px; color: var(--teal); font-weight: 800; }
@@ -401,6 +414,7 @@
     .chip-btn { flex: 1; background: #f5f9fc; border: 1.5px solid var(--border); border-radius: 999px; padding: 8px 4px; font-size: 12px; font-weight: 800; color: var(--teal); cursor: pointer; }
     .amount-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 8px 0 14px; }
     .amt-pill { background: #fff; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 4px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--teal); cursor: pointer; position: relative; }
+    .amt-pill.selected { background: #e0f2fe; border-color: var(--teal); }
     .hot-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #fff; font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 4px; animation: pulseGlowGold 2s infinite; }
 
     .channel-card { background: #fff; border: 2px solid var(--teal); border-radius: 15px; padding: 11px; display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 11px; box-shadow: 0 0 18px rgba(2, 132, 199, 0.28); }
@@ -411,145 +425,67 @@
     .sticky-pay-bar { background: #06284d; color: #fff; border-radius: 16px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; border: none; position: relative; overflow: hidden; animation: pulseGlowBlue 2.6s ease-in-out infinite; }
     .sticky-pay-bar:disabled { opacity: 0.65; cursor: not-allowed; }
 
+    /* Scratch Card with Rotating Rays */
     .scratch-hero { background: #fff; border: 1px solid #93d5f0; border-radius: 18px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.22); }
     .scratch-locked { background: repeating-conic-gradient(from 0deg, #063259 0deg 10deg, #083d6b 10deg 20deg); color: #fff; border-radius: 16px; padding: 24px 16px; text-align: center; margin: 10px 0; position: relative; overflow: hidden; box-shadow: 0 0 24px rgba(14, 165, 233, 0.35); }
     .scratch-locked::before { content: ""; position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg, rgba(56,189,248,0.14) 0deg 10deg, transparent 10deg 20deg); animation: spinSlow 18s linear infinite; pointer-events: none; }
     .scratch-locked > * { position: relative; z-index: 2; }
 
     /* Sunburst Rays Glow around My Account Avatar */
-    .avatar-rays-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      margin: -58px auto 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .avatar-rays-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(253, 224, 71, 0.72) 0deg 8deg,
-        rgba(245, 158, 11, 0.08) 8deg 20deg
-      );
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px));
-      animation: spinSlow 16s linear infinite;
-      pointer-events: none;
-    }
-    .avatar-core {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3.5px solid #f5b301;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.75);
-      z-index: 2;
-    }
-    .avatar-online-dot {
-      position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #10b981;
-      border: 2.5px solid #fff;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
-      z-index: 3;
-    }
+    .avatar-rays-wrap { position: relative; width: 96px; height: 96px; margin: -58px auto 8px; display: flex; align-items: center; justify-content: center; }
+    .avatar-rays-ring { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.72) 0deg 8deg, rgba(245, 158, 11, 0.08) 8deg 20deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); animation: spinSlow 16s linear infinite; pointer-events: none; }
+    .avatar-core { position: relative; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3.5px solid #f5b301; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 0 24px rgba(253, 224, 71, 0.75); z-index: 2; overflow: hidden; }
+    .avatar-core img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-online-dot { position: absolute; right: 2px; bottom: 2px; width: 15px; height: 15px; border-radius: 50%; background: #10b981; border: 2.5px solid #fff; box-shadow: 0 0 10px rgba(16, 185, 129, 0.9); z-index: 3; }
 
     .sun-aura { position: relative; }
-    .sun-aura::before {
-      content: ""; position: absolute; inset: -10px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(253,224,71,0.58) 0%, rgba(245,158,11,0.2) 55%, transparent 72%);
-      animation: sunPulse 2.8s ease-in-out infinite; pointer-events: none;
-    }
+    .sun-aura::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,0.58) 0%, rgba(245,158,11,0.2) 55%, transparent 72%); animation: sunPulse 2.8s ease-in-out infinite; pointer-events: none; }
 
     /* Milestone Water Tank with Rising Paani Animation */
-    .water-tank {
-      position: relative;
-      width: 56px;
-      height: 82px;
-      margin: 0 auto;
-      border: 2.5px solid #7dd3fc;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #f4faff 0%, #e0f2fe 100%);
-      overflow: hidden;
-      box-shadow: inset 0 0 10px rgba(2, 132, 199, 0.14), 0 0 14px rgba(56, 189, 248, 0.25);
-    }
-    .water-fill {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 22%;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-      transition: height 0.6s ease;
-    }
-    .water-fill::before {
-      content: "";
-      position: absolute;
-      top: -8px;
-      left: -50%;
-      width: 200%;
-      height: 16px;
-      border-radius: 42%;
-      background: rgba(255, 255, 255, 0.55);
-      animation: waveSlide 3.1s linear infinite;
-    }
-    .water-fill::after {
-      content: "";
-      position: absolute;
-      top: -5px;
-      left: -50%;
-      width: 200%;
-      height: 12px;
-      border-radius: 45%;
-      background: rgba(125, 211, 252, 0.65);
-      animation: waveSlide 4.4s linear infinite reverse;
-    }
+    .water-tank { position: relative; width: 56px; height: 82px; margin: 0 auto; border: 2.5px solid #7dd3fc; border-radius: 16px; background: linear-gradient(180deg, #f4faff 0%, #e0f2fe 100%); overflow: hidden; box-shadow: inset 0 0 10px rgba(2, 132, 199, 0.14), 0 0 14px rgba(56, 189, 248, 0.25); }
+    .water-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); transition: height 0.6s ease; }
+    .water-fill::before { content: ""; position: absolute; top: -8px; left: -50%; width: 200%; height: 16px; border-radius: 42%; background: rgba(255, 255, 255, 0.55); animation: waveSlide 3.1s linear infinite; }
+    .water-fill::after { content: ""; position: absolute; top: -5px; left: -50%; width: 200%; height: 12px; border-radius: 45%; background: rgba(125, 211, 252, 0.65); animation: waveSlide 4.4s linear infinite reverse; }
 
+    /* Network / Invite */
     .code-box { border: 1.5px dashed #38bdf8; border-radius: 13px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; background: #f8fbff; margin-bottom: 9px; box-shadow: 0 0 14px rgba(56, 189, 248, 0.2); }
     .code-text { font-size: 20px; font-weight: 900; letter-spacing: 5px; color: var(--text-dark); }
     .copy-pill { background: linear-gradient(135deg, #0b6e99, #063d63); color: #fff; border: none; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 0 12px rgba(14, 165, 233, 0.45); }
     .social-row { display: flex; gap: 8px; justify-content: flex-end; }
     .social-btn { width: 34px; height: 34px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; box-shadow: 0 0 12px rgba(0, 0, 0, 0.18); }
 
+    /* Profile Menu */
     .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .menu-item:last-child { border-bottom: none; }
     .menu-left { display: flex; align-items: center; gap: 11px; }
     .menu-left h4 { font-size: 14px; font-weight: 800; color: var(--text-dark); }
     .menu-left p { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 
+    /* Activity Reward Milestones */
     .milestone-row { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 11px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
     .milestone-bar { height: 6px; background: #e2ecf5; border-radius: 999px; margin-top: 5px; width: 135px; overflow: hidden; }
     .milestone-reward { text-align: right; background: #f0f6fb; padding: 7px 10px; border-radius: 11px; min-width: 80px; }
     .milestone-reward small { display: block; font-size: 9px; color: var(--text-muted); font-weight: 800; }
     .milestone-reward strong { font-size: 15px; font-weight: 900; color: var(--teal); }
 
+    /* FAQ Accordion */
     .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 13px; margin-bottom: 8px; overflow: hidden; }
     .faq-q { padding: 11px 13px; font-size: 13px; font-weight: 800; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .faq-a { display: none; padding: 0 13px 11px; font-size: 12px; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
     .faq-item.open .faq-a { display: block; }
 
+    /* Filter Chips */
     .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .filter-chip { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border); font-size: 12px; font-weight: 800; color: var(--navy-mid); white-space: nowrap; cursor: pointer; }
     .filter-chip.active { background: var(--navy-dark); color: #fff; border-color: var(--navy-dark); }
 
+    /* Bottom Navigation */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: flex-end; padding: 7px 6px 9px; z-index: 50; box-shadow: 0 -6px 24px rgba(6, 40, 77, 0.12); }
     .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10.5px; color: var(--text-muted); font-weight: 700; cursor: pointer; gap: 3px; flex: 1; }
     .nav-item.active { color: var(--teal); font-weight: 800; text-shadow: 0 0 12px rgba(14, 165, 233, 0.35); }
     .nav-center-btn { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0369a1); color: #fff; border: 4px solid #fff; margin-top: -24px; display: flex; align-items: center; justify-content: center; font-size: 19px; position: relative; overflow: hidden; animation: navHalo 2.2s ease-in-out infinite; }
 
+    /* Modals */
     .modal-overlay { position: fixed; inset: 0; background: rgba(6, 28, 51, 0.62); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 120; }
     .modal-overlay.open { display: flex; }
     .modal-overlay.center-modal { align-items: center; padding: 18px; }
@@ -559,79 +495,16 @@
     .step-num { width: 26px; height: 26px; border-radius: 8px; background: #0b6e99; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .share-row { display: flex; align-items: center; justify-content: space-between; background: #f5f9fc; border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; cursor: pointer; }
 
-    /* Welcome Popup matching video_1.mp4 */
-    .welcome-card {
-      width: 100%;
-      max-width: 382px;
-      border-radius: 28px;
-      overflow: hidden;
-      background: #fff;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 32px rgba(56, 189, 248, 0.45);
-      position: relative;
-    }
-    .welcome-top {
-      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.45), transparent 62%),
-                  linear-gradient(180deg, #062b54 0%, #0b6e99 100%);
-      color: #fff;
-      padding: 24px 18px 22px;
-      text-align: center;
-      position: relative;
-    }
-    .welcome-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.3);
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .welcome-bolt-orb {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      margin: 0 auto 12px;
-      background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 55%, #0369a1 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      color: #fff;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.9), 0 0 60px rgba(14, 165, 233, 0.55);
-      animation: sunPulse 2.6s ease-in-out infinite;
-    }
+    /* Welcome Popup */
+    .welcome-card { width: 100%; max-width: 382px; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 32px rgba(56, 189, 248, 0.45); position: relative; }
+    .welcome-top { background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.45), transparent 62%), linear-gradient(180deg, #062b54 0%, #0b6e99 100%); color: #fff; padding: 24px 18px 22px; text-align: center; position: relative; }
+    .welcome-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.16); color: #fff; font-size: 15px; cursor: pointer; }
+    .welcome-bolt-orb { width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 12px; background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 55%, #0369a1 100%); display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; box-shadow: 0 0 28px rgba(56, 189, 248, 0.9), 0 0 60px rgba(14, 165, 233, 0.55); animation: sunPulse 2.6s ease-in-out infinite; }
     .welcome-body { padding: 16px; }
-    .welcome-perk {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #f5f9fc;
-      border: 1px solid #e2ecf5;
-      border-radius: 16px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
-    }
+    .welcome-perk { display: flex; align-items: center; gap: 12px; background: #f5f9fc; border: 1px solid #e2ecf5; border-radius: 16px; padding: 11px 12px; margin-bottom: 9px; }
     .welcome-perk strong { display: block; font-size: 13.5px; color: var(--text-dark); }
     .welcome-perk small { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
-    .welcome-cta {
-      width: 100%;
-      border: none;
-      border-radius: 15px;
-      padding: 13px 16px;
-      background: linear-gradient(90deg, #065a82 0%, #0284c7 55%, #0b6e99 100%);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      margin-top: 6px;
-      animation: pulseGlowBlue 2.3s ease-in-out infinite;
-    }
+    .welcome-cta { width: 100%; border: none; border-radius: 15px; padding: 13px 16px; background: linear-gradient(90deg, #065a82 0%, #0284c7 55%, #0b6e99 100%); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; position: relative; overflow: hidden; margin-top: 6px; animation: pulseGlowBlue 2.3s ease-in-out infinite; }
 
     .empty-state { text-align: center; padding: 34px 16px; }
     .empty-icon { width: 64px; height: 64px; border-radius: 18px; background: #eef6fc; color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px; box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
@@ -960,6 +833,7 @@
         <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 100 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/100 · 100 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹4,000</strong></div></div>
         <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 200 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/200 · 200 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹8,000</strong></div></div>
         <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 500 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/500 · 500 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹32,000</strong></div></div>
+        <div class="card" style="background:linear-gradient(135deg,#ffc414,#f59e0b);text-align:center;color:var(--navy-dark);"><strong style="font-size:15px;font-weight:900;">⚡ Every 100 Users Active</strong><div style="background:var(--navy-dark);color:#fde047;display:inline-block;padding:6px 18px;border-radius:999px;font-weight:900;margin-top:6px;">₹4,000 Extra Reward</div></div>
       </div>
     </section>
 
@@ -968,7 +842,10 @@
       <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;">Customer Care</div><div class="pill-badge" style="font-size:10.5px;">● Live</div></div></div>
       <div class="sheet">
         <div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#e0f2fe,#fff);"><div class="input-icon cyan" style="width:54px;height:54px;border-radius:50%;font-size:24px;"><i class="fa-solid fa-headset"></i></div><div><small style="font-size:10px;color:var(--teal);font-weight:800;">Support team</small><h3 style="font-size:15px;font-weight:800;margin:2px 0;">Hi! How can I help you today?</h3><small style="font-size:11px;font-weight:700;color:var(--text-muted);">● Reply in 2 Minutes</small></div></div>
-        <div class="faq-item open" onclick="this.classList.toggle('open')"><div class="faq-q">01. How can I add balance to my account? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">Tap Recharge, enter the amount, pick Channel A (WatchPay) and confirm.</div></div>
+        <div class="qa-grid"><div class="card" style="background:linear-gradient(135deg,#064e78,#0b7ea8);color:#fff;margin-bottom:0;"><strong style="font-size:14px;">Chat now</strong><small style="display:block;font-size:11px;opacity:0.88;margin:4px 0 8px;">Talk 1-to-1 with our team</small><div style="background:#fff;color:var(--navy-dark);padding:6px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;">Start chat →</div></div><div class="card" style="background:linear-gradient(135deg,#0b6e99,#0284c7);color:#fff;margin-bottom:0;"><strong style="font-size:14px;">Channel</strong><small style="display:block;font-size:11px;opacity:0.88;margin:4px 0 8px;">Offers, alerts &amp; news</small><div style="background:#fff;color:var(--navy-dark);padding:6px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;">Join now →</div></div></div>
+        <div class="stats-3"><div class="stat-tile"><i class="fa-solid fa-bolt" style="color:var(--teal);"></i><small>Response</small><strong>Fast</strong></div><div class="stat-tile"><i class="fa-regular fa-clock" style="color:var(--cyan);"></i><small>Available</small><strong>24 x 7</strong></div><div class="stat-tile"><i class="fa-solid fa-user" style="color:var(--navy-mid);"></i><small>Support</small><strong>Real people</strong></div></div>
+        <div class="section-head"><h3>Find an answer</h3><a>3 answers</a></div>
+        <div class="faq-item open" onclick="this.classList.toggle('open')"><div class="faq-q">01. How can I add balance to my account? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">Tap Recharge, enter the amount, pick Channel A (WatchPay) and confirm. Funds appear in your balance once verified.</div></div>
         <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">02. What's the smallest amount I can withdraw? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">The minimum withdrawal amount is ₹120 with a 0% service fee.</div></div>
         <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">03. Where do I add my bank details? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">Go to My Account → Bank details or open Cash Out and tap Add bank account.</div></div>
       </div>
@@ -977,10 +854,15 @@
     <!-- 13. ABOUT US -->
     <section id="screen-about" class="screen">
       <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;">About Us</div><button type="button" class="circle-btn" onclick="showScreen('screen-products')"><i class="fa-solid fa-wallet"></i></button></div></div>
-      <div class="sheet"><div class="card"><div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border-radius:13px;padding:20px;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-solar-panel" style="font-size:50px;color:var(--teal);"></i></div><small style="color:var(--teal);font-weight:800;font-size:10px;">ABOUT US</small><h3 style="font-size:18px;font-weight:900;margin:3px 0 5px;">Welcome to <span style="color:var(--teal);">Solar Power</span></h3><p style="font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.5;">Everything you need in one place — your products, daily check-in, team and account, all inside the Solar Power app.</p></div></div>
+      <div class="sheet">
+        <div class="card"><div style="background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border-radius:13px;padding:20px;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-solar-panel" style="font-size:50px;color:var(--teal);"></i></div><small style="color:var(--teal);font-weight:800;font-size:10px;">ABOUT US</small><h3 style="font-size:18px;font-weight:900;margin:3px 0 5px;">Welcome to <span style="color:var(--teal);">Solar Power</span></h3><p style="font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.5;">Everything you need in one place — your products, daily check-in, team and account, all inside the Solar Power app.</p></div>
+        <div class="qa-grid"><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Products</strong><small>Browse full menu</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Check-in</strong><small>Visit every day</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Team</strong><small>Invite friends</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Support</strong><small>Customer care</small></div></div></div>
+        <div class="section-head"><h3>Get started</h3><a>5 steps</a></div>
+        <div class="card" style="font-size:12px;font-weight:600;line-height:1.95;color:var(--text-muted);"><div><strong style="color:var(--text-dark);">1. Create account</strong> — Sign up with your mobile number</div><div><strong style="color:var(--text-dark);">2. Pick a product</strong> — Browse the menu and choose</div><div><strong style="color:var(--text-dark);">3. Check in daily</strong> — Open the app every day</div><div><strong style="color:var(--text-dark);">4. Invite friends</strong> — Share your invite code</div><div><strong style="color:var(--text-dark);">5. Get help</strong> — Customer care is in the app</div></div>
+      </div>
     </section>
 
-    <!-- WELCOME POPUP MODAL (Video 1 Style) -->
+    <!-- WELCOME POPUP MODAL -->
     <div id="modal-welcome" class="modal-overlay center-modal" onclick="if(event.target===this) closeModal('modal-welcome')">
       <div class="welcome-card">
         <div class="welcome-top">
@@ -1000,9 +882,11 @@
       </div>
     </div>
 
-    <!-- SHARE / FORGOT / BANK MODALS -->
+    <!-- MODALS -->
     <div id="modal-share" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-share')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="font-size:16px;font-weight:800;">⚡ Share invite</h3><i class="fa-solid fa-xmark" style="font-size:17px;cursor:pointer;" onclick="closeModal('modal-share')"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#10b981;"><i class="fa-brands fa-whatsapp"></i> &nbsp;WhatsApp</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#0ea5e9;"><i class="fa-brands fa-telegram"></i> &nbsp;Telegram</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#2563eb;"><i class="fa-brands fa-facebook"></i> &nbsp;Facebook</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="copyText(document.getElementById('team-ref-link').innerText); closeModal('modal-share');"><span style="font-weight:800;color:var(--teal);"><i class="fa-solid fa-link"></i> &nbsp;Copy link</span><i class="fa-solid fa-chevron-right"></i></div></div></div>
-    <div id="modal-forgot" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-forgot')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;"><div class="input-icon gold"><i class="fa-solid fa-lock"></i></div><div><h3 style="font-size:16px;font-weight:800;color:var(--text-dark);">Forgot your password?</h3><p style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Our support team will reset it after verifying your account.</p></div></div><div class="step-card"><div class="step-num">1</div><div><strong style="font-size:13px;font-weight:800;">Contact support</strong><small style="display:block;font-size:11px;color:var(--text-muted);">Tap the button below to start a chat</small></div></div><button type="button" class="btn-primary" onclick="closeModal('modal-forgot'); showScreen('screen-support');">CHAT WITH SUPPORT <span class="bolt-circle"><i class="fa-solid fa-paper-plane"></i></span></button></div></div>
+
+    <div id="modal-forgot" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-forgot')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;"><div class="input-icon gold"><i class="fa-solid fa-lock"></i></div><div><h3 style="font-size:16px;font-weight:800;color:var(--text-dark);">Forgot your password?</h3><p style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Our support team will reset it after verifying your account.</p></div></div><div class="step-card"><div class="step-num">1</div><div><strong style="font-size:13px;font-weight:800;">Contact support</strong><small style="display:block;font-size:11px;color:var(--text-muted);">Tap the button below to start a chat</small></div></div><div class="step-card"><div class="step-num">2</div><div><strong style="font-size:13px;font-weight:800;">Share your mobile number</strong><small style="display:block;font-size:11px;color:var(--text-muted);">The one linked to your account</small></div></div><div class="step-card"><div class="step-num">3</div><div><strong style="font-size:13px;font-weight:800;">Get a new password</strong><small style="display:block;font-size:11px;color:var(--text-muted);">Sent to you after verification</small></div></div><button type="button" class="btn-primary" onclick="closeModal('modal-forgot'); showScreen('screen-support');">CHAT WITH SUPPORT <span class="bolt-circle"><i class="fa-solid fa-paper-plane"></i></span></button><p style="text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--text-muted);cursor:pointer;" onclick="closeModal('modal-forgot')">Maybe later</p></div></div>
+
     <div id="modal-bank" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-bank')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="font-size:16px;font-weight:800;color:var(--text-dark);"><i class="fa-solid fa-building-columns" style="color:var(--teal);"></i> Save Bank Details</h3><i class="fa-solid fa-xmark" style="font-size:17px;cursor:pointer;" onclick="closeModal('modal-bank')"></i></div><div class="input-card"><div class="input-icon"><i class="fa-solid fa-user"></i></div><div class="input-body"><span class="input-label">Account Holder Name</span><input id="bank-holder-input" class="input-field" type="text" placeholder="Enter full name" /></div></div><div class="input-card"><div class="input-icon gold"><i class="fa-solid fa-building-columns"></i></div><div class="input-body"><span class="input-label">Bank Name</span><input id="bank-name-input" class="input-field" type="text" placeholder="e.g. SBI, HDFC, PNB" /></div></div><div class="input-card"><div class="input-icon cyan"><i class="fa-solid fa-hashtag"></i></div><div class="input-body"><span class="input-label">Account Number</span><input id="bank-acc-input" class="input-field" type="text" placeholder="Enter account number" /></div></div><div class="input-card"><div class="input-icon green"><i class="fa-solid fa-code"></i></div><div class="input-body"><span class="input-label">IFSC Code</span><input id="bank-ifsc-input" class="input-field" type="text" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;" /></div></div><button type="button" class="btn-primary" onclick="saveBankDetails()"><i class="fa-solid fa-floppy-disk"></i> SAVE BANK DETAILS</button></div></div>
 
     <div id="solar-toast" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#06284d;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:200;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.35);max-width:90%;text-align:center;"></div>
@@ -1012,7 +896,7 @@
     const STORAGE_USERS = 'solar_app_users_v1';
     const STORAGE_SESSION = 'solar_app_session_v1';
     const STORAGE_REMEMBER = 'solar_app_remember_v1';
-    const FIREBASE_DB_URL = 'https://milkberry-app-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIREBASE_DB_URL = 'https://solar-a557f-default-rtdb.firebaseio.com';
 
     const VIP_WITHDRAW_RULES = {
       VIP0: { label: 'Normal', min: 120, feePct: 0, dailyLimit: 1 },
@@ -1040,9 +924,89 @@
     function getCurrentUser() { const phone = getSessionPhone(); return phone ? (getUsers()[phone] || null) : null; }
     async function syncUserToFirebase(user) {
       if (!FIREBASE_DB_URL || !user?.phone) return;
-      try { await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(user.phone)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(user) }); } catch (_) {}
+      try {
+        await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(user.phone)}.json`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(user)
+        });
+      } catch (_) {}
     }
     function saveUser(user) { if (!user?.phone) return; const users = getUsers(); users[user.phone] = user; saveUsers(users); syncUserToFirebase(user); }
+
+    async function syncFromFirebaseLive() {
+      if (!FIREBASE_DB_URL) return;
+      const base = FIREBASE_DB_URL.replace(/\/$/, '');
+      const phone = getSessionPhone();
+
+      try {
+        if (phone) {
+          const uRes = await fetch(`${base}/users/${encodeURIComponent(phone)}.json`);
+          const remoteUser = await uRes.json();
+          if (remoteUser && typeof remoteUser === 'object') {
+            const users = getUsers();
+            const localUser = users[phone] || { phone };
+            const merged = {
+              ...localUser,
+              ...remoteUser,
+              phone,
+              balance: remoteUser.balance ?? remoteUser.activeBalance ?? localUser.balance ?? 0,
+              rechargeBalance: remoteUser.rechargeBalance ?? localUser.rechargeBalance ?? 0,
+              totalIncome: remoteUser.totalIncome ?? localUser.totalIncome ?? 0,
+              teamCount: remoteUser.teamCount ?? localUser.teamCount ?? 0,
+              vipTier: remoteUser.vipTier || (remoteUser.hasVip ? 'VIP1' : (localUser.vipTier || 'VIP0'))
+            };
+            users[phone] = merged;
+            saveUsers(users);
+            if (merged.blocked) { handleLogout(); showToast('Account blocked by admin.', true); return; }
+          }
+        }
+
+        const [plansRes, brandRes, popRes, wdRes] = await Promise.all([
+          fetch(`${base}/plans.json`),
+          fetch(`${base}/settings/branding.json`),
+          fetch(`${base}/settings/welcomePopup.json`),
+          fetch(`${base}/settings/withdrawal.json`)
+        ]);
+
+        const plansData = await plansRes.json();
+        if (Array.isArray(plansData)) {
+          plansData.forEach(p => {
+            if (!p || !p.name) return;
+            if (p.type === 'VIP') {
+              PLANS.vip600 = { ...PLANS.vip600, name: p.name, price: Number(p.price || PLANS.vip600.price), daily: Number(p.daily || PLANS.vip600.daily), days: Number(p.days || PLANS.vip600.days) };
+            } else {
+              PLANS.offer720 = { ...PLANS.offer720, name: p.name, price: Number(p.price || PLANS.offer720.price), daily: Number(p.daily || PLANS.offer720.daily), days: Number(p.days || PLANS.offer720.days) };
+            }
+          });
+        }
+
+        const brand = await brandRes.json();
+        if (brand?.siteName) {
+          document.querySelectorAll('.brand-title').forEach(el => {
+            if (el.closest('#screen-auth') || el.closest('#screen-home')) el.textContent = brand.siteName;
+          });
+        }
+        if (brand?.logoUrl) {
+          document.querySelectorAll('.brand-logo, .avatar-core').forEach(el => {
+            el.innerHTML = `<img src="${brand.logoUrl}" alt="Logo" />`;
+          });
+        }
+
+        const pop = await popRes.json();
+        if (pop?.title) {
+          const wTitle = document.querySelector('#modal-welcome h2');
+          if (wTitle) wTitle.textContent = pop.title;
+        }
+
+        const wd = await wdRes.json();
+        if (wd && typeof wd.feePercent !== 'undefined') {
+          VIP_WITHDRAW_RULES.VIP0.feePct = Number(wd.feePercent || 0);
+          VIP_WITHDRAW_RULES.VIP1.feePct = Number(wd.feePercent || 0);
+          VIP_WITHDRAW_RULES.VIP2.feePct = Number(wd.feePercent || 0);
+        }
+
+        if (getCurrentUser()) renderAllUI();
+      } catch (_) {}
+    }
 
     function showScreen(id) {
       if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser()) { showToast('Pehle login karein!', true); id = 'screen-auth'; }
@@ -1077,15 +1041,15 @@
       document.getElementById('lvl-title').innerText = `☀ Level ${lvl} partners`;
       document.getElementById('lvl-desc').innerText = `People at level ${lvl} who joined with your code · ${comm} commission`;
       document.getElementById('lvl-empty').innerText = `No team members yet at level ${lvl}`;
-      updateWaterMilestone(0, 20);
+      updateWaterMilestone(getCurrentUser()?.teamCount || 0, 20);
     }
 
     function updateWaterMilestone(current = 0, target = 20) {
-      const pct = Math.max(12, Math.min(100, Math.round((current / Math.max(1, target)) * 100)));
+      const pct = Math.max(12, Math.min(100, Math.round((Number(current || 0) / Math.max(1, target)) * 100)));
       const fill = document.getElementById('waterFill');
       const label = document.getElementById('milestoneLabel');
       if (fill) fill.style.height = `${pct}%`;
-      if (label) label.innerText = `${current}/${target}`;
+      if (label) label.innerText = `${Number(current || 0)}/${target}`;
     }
 
     function togglePass(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
@@ -1116,14 +1080,14 @@
       if (cap !== actualCap) { refreshCaptcha(); return showToast('Galat verification code!', true); }
       if (getUsers()[phone]) return showToast('Yeh mobile number pehle se registered hai!', true);
       const user = {
-        phone, password: pass, refCode: Math.random().toString(36).substring(2, 6).toUpperCase(),
-        invitedBy: invite || '', vipTier: 'VIP0', balance: 0, rechargeBalance: 0, totalIncome: 0, totalWithdrawn: 0,
+        phone, password: pass, refCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+        invitedBy: invite || '', vipTier: 'VIP0', teamCount: 0, balance: 0, rechargeBalance: 0, totalIncome: 0, totalWithdrawn: 0,
         bank: null, orders: [], withdrawals: [],
         activities: [{ title: 'Account Created', amount: 0, type: 'info', date: getNowISTString() }],
         lastIncomeDate: getTodayIST(), createdAt: new Date().toISOString()
       };
       saveUser(user); localStorage.setItem(STORAGE_SESSION, phone); showToast('Account successfully create ho gaya!');
-      showScreen('screen-home'); openModal('modal-welcome');
+      showScreen('screen-home'); openModal('modal-welcome'); syncFromFirebaseLive();
     }
 
     function handleLogin() {
@@ -1137,9 +1101,7 @@
       }
       localStorage.setItem(STORAGE_SESSION, phone);
       if (remember) localStorage.setItem(STORAGE_REMEMBER, phone); else localStorage.removeItem(STORAGE_REMEMBER);
-      showToast('Login successful!');
-      showScreen('screen-home');
-      openModal('modal-welcome');
+      showToast('Login successful!'); showScreen('screen-home'); openModal('modal-welcome'); syncFromFirebaseLive();
     }
 
     function handleLogout() {
@@ -1275,8 +1237,16 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateWaterMilestone(0, 20);
       const user = getCurrentUser();
-      if (user) { applyDailyIncomeIfDue(user); showScreen('screen-home'); }
-      else { const rem = localStorage.getItem(STORAGE_REMEMBER); if (rem) document.getElementById('li-phone').value = rem; }
+      if (user) {
+        applyDailyIncomeIfDue(user);
+        showScreen('screen-home');
+        syncFromFirebaseLive();
+        setInterval(syncFromFirebaseLive, 8000);
+      } else {
+        const rem = localStorage.getItem(STORAGE_REMEMBER);
+        if (rem) document.getElementById('li-phone').value = rem;
+        syncFromFirebaseLive();
+      }
     });
   </script>
 </body>
