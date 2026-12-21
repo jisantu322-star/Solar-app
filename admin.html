@@ -62,13 +62,13 @@
       color: #475569; cursor: pointer; display: flex; align-items: center; gap: 10px;
     }
     .nav-item:hover { background: #e8f3fa; color: #06284d; }
-    .nav-item.active { background: var(--primary-grad); color: #fff; font-weight: 700; }
+    .nav-item.active { background: var(--primary-grad); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(11, 110, 153, 0.28); }
     .nav-badge {
       margin-left: auto; background: #fee2e2; color: #dc2626;
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
     }
     .nav-item.active .nav-badge { background: rgba(255,255,255,0.25); color: #fff; }
-    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(6,40,77,0.45); z-index: 55; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(6, 40, 77, 0.45); z-index: 55; }
     .sidebar-overlay.show { display: block; }
 
     .main { flex: 1; margin-left: 245px; min-height: 100vh; display: flex; flex-direction: column; width: calc(100% - 245px); }
@@ -78,16 +78,14 @@
       position: sticky; top: 0; z-index: 40;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .menu-btn { display: none; border: none; background: transparent; font-size: 20px; color: var(--text); cursor: pointer; }
+    .menu-btn { display: none; border: none; background: transparent; font-size: 20px; color: var(--text); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
     .topbar-right { display: flex; align-items: center; gap: 12px; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #059669;
       padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid #a7f3d0;
     }
-    .logout-btn {
-      border: 1px solid #fee2e2; background: #fef2f2; color: #dc2626;
-      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .icon-btn { border: none; background: transparent; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 16px; color: var(--muted); }
+    .logout-btn { border: 1px solid #fee2e2; background: #fef2f2; color: #dc2626; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .content { padding: 20px; max-width: 1320px; width: 100%; }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
@@ -98,23 +96,24 @@
     .section.active { display: block; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-    .kpi-card {
-      background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
-      padding: 14px; display: flex; flex-direction: column;
-    }
+    .kpi-card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 14px; box-shadow: 0 2px 6px rgba(6, 40, 77, 0.04); }
     .kpi-top { display: flex; align-items: flex-start; gap: 10px; }
     .kpi-ico { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; flex-shrink: 0; }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
 
-    .card {
-      background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
-      padding: 18px; margin-bottom: 18px;
-    }
+    .chart-card, .card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(6, 40, 77, 0.04); }
+    .line-chart-box { height: 240px; position: relative; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .donut-box { width: 210px; height: 210px; position: relative; }
+    .donut-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #eef4f9; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 800px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #eef4f9; vertical-align: middle; }
     th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fbff; }
 
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
@@ -131,33 +130,29 @@
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .input { height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; }
+    .input { height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; background: #fff; color: var(--text); }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
-    .field input, .field select { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; background: #fff; }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(6,40,77,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(6, 40, 77, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-overlay.show { display: flex; }
-    .modal-box { width: 100%; max-width: 460px; background: #fff; border-radius: 14px; padding: 20px; }
+    .modal-box { width: 100%; max-width: 470px; background: #fff; border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    .toast { position: fixed; bottom: 20px; right: 20px; background: #06284d; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 120; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #06284d; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 140; }
     .toast.show { opacity: 1; }
 
     .switch { position: relative; display: inline-block; width: 42px; height: 22px; vertical-align: middle; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .25s; border-radius: 999px; }
-    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; transition: .25s; border-radius: 50%; }
-    input:checked + .slider { background-color: #10b981; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; transition: .25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; transition: .25s; border-radius: 50%; }
+    input:checked + .slider { background: #10b981; }
     input:checked + .slider:before { transform: translateX(20px); }
 
-    #adminLoginOverlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(135deg, #06284d 0%, #0b6e99 100%);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
+    #adminLoginOverlay { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #06284d 0%, #0a4b78 55%, #0b6e99 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
     #adminLoginOverlay.hidden { display: none; }
-    .login-card { background: #fff; width: 100%; max-width: 390px; border-radius: 16px; padding: 28px 24px; }
+    .login-card { background: #fff; width: 100%; max-width: 390px; border-radius: 16px; padding: 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
 
     @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 768px) {
@@ -171,15 +166,12 @@
 </head>
 <body>
 
-  <!-- Admin Login Overlay -->
   <div id="adminLoginOverlay">
     <div class="login-card">
-      <div style="text-align:center;margin-bottom:16px;">
-        <div class="brand-icon" style="margin:0 auto 10px;width:52px;height:52px;font-size:24px;">⚡</div>
-        <h2>Solar Power Admin</h2>
-        <p style="font-size:12.5px;color:var(--muted);">Sign in to access the dashboard</p>
-      </div>
-      <div id="loginErr" style="display:none;background:#fee2e2;color:#b91c1c;padding:8px;border-radius:8px;font-size:12px;text-align:center;margin-bottom:12px;">Invalid Username or Password!</div>
+      <div class="brand-icon" style="width:54px;height:54px;font-size:26px;margin:0 auto 12px;">⚡</div>
+      <h2 style="text-align:center;font-size:20px;font-weight:800;">Solar Power Admin</h2>
+      <p style="text-align:center;font-size:12.5px;color:var(--muted);margin:4px 0 18px;">Sign in to access the dashboard</p>
+      <div id="loginErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:700;padding:8px;border-radius:8px;margin-bottom:12px;text-align:center;">Invalid Username or Password!</div>
       <form onsubmit="handleAdminLogin(event)">
         <div class="field" style="margin-bottom:12px;"><label>Username</label><input id="loginUser" type="text" required placeholder="admin" /></div>
         <div class="field" style="margin-bottom:16px;"><label>Password</label><input id="loginPass" type="password" required placeholder="Password" /></div>
@@ -191,10 +183,7 @@
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">⚡</div>
-      <span>Solar Power Admin</span>
-    </div>
+    <div class="sidebar-brand"><div class="brand-icon">⚡</div><span>Solar Power Admin</span></div>
     <nav class="nav-list">
       <button class="nav-item active" onclick="showTab('dashboard', 'Dashboard', this)">🏠 Dashboard</button>
       <button class="nav-item" onclick="showTab('members', 'Total Members', this)">👥 Total Members</button>
@@ -214,6 +203,7 @@
       </div>
       <div class="topbar-right">
         <span class="live-pill">● Firebase Live</span>
+        <button class="icon-btn" onclick="location.reload()" title="Refresh">↻</button>
         <button class="logout-btn" onclick="handleAdminLogout()">Logout</button>
       </div>
     </header>
@@ -227,6 +217,17 @@
       <!-- 1. DASHBOARD -->
       <section id="tab-dashboard" class="section active">
         <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="chart-card">
+          <h3 style="font-size:14.5px;font-weight:800;margin-bottom:12px;">User Registration Analytics</h3>
+          <div class="line-chart-box"><canvas id="regChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 style="font-size:14.5px;font-weight:800;margin-bottom:12px;">Transactions Classification</h3>
+          <div class="donut-wrap">
+            <div class="donut-box"><canvas id="txChart"></canvas></div>
+            <div class="donut-legend" id="txLegend"></div>
+          </div>
+        </div>
       </section>
 
       <!-- 2. MEMBERS -->
@@ -239,7 +240,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Phone / ID</th><th>VIP</th><th>Recharge Bal</th><th>Available Bal</th><th>Total Income</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Phone</th><th>VIP</th><th>Recharge Bal</th><th>Available Bal</th><th>Income</th><th>Team (Water)</th><th>Status</th><th>Actions</th></tr>
               </thead>
               <tbody id="membersBody"></tbody>
             </table>
@@ -251,12 +252,12 @@
       <section id="tab-products" class="section">
         <div class="card">
           <div class="card-head">
-            <h3>Solar Plans</h3>
+            <h3>Solar Investment Plans</h3>
             <button class="btn btn-primary" onclick="openPlanModal(-1)">+ Add Plan</button>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Plan Name</th><th>Type</th><th>Price</th><th>Daily Income</th><th>Duration</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Plan Name</th><th>Type</th><th>Price</th><th>Daily Income</th><th>Days</th><th>Actions</th></tr></thead>
               <tbody id="productsBody"></tbody>
             </table>
           </div>
@@ -266,10 +267,18 @@
       <!-- 4. WITHDRAW -->
       <section id="tab-withdraw" class="section">
         <div class="card">
-          <div class="card-head"><h3>All Withdraw Requests</h3></div>
+          <div class="card-head">
+            <h3>All Withdraw Requests</h3>
+            <select class="input" onchange="renderWithdrawals(this.value)">
+              <option value="all">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>User</th><th>Bank</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Phone</th><th>Bank</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="withdrawBody"></tbody>
             </table>
           </div>
@@ -282,7 +291,7 @@
           <div class="card-head"><h3>All Recharge Requests</h3></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Order ID</th><th>User / Phone</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Order ID</th><th>Phone</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody id="rechargeBody"></tbody>
             </table>
           </div>
@@ -292,7 +301,7 @@
       <!-- 6. GATEWAYS -->
       <section id="tab-gateways" class="section">
         <div class="card">
-          <div class="card-head"><h3>WatchPay Gateway</h3></div>
+          <div class="card-head"><h3>Payment Gateways</h3></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Name</th><th>Merchant ID</th><th>API Key</th><th>Min Amount</th><th>Active</th><th>Actions</th></tr></thead>
@@ -335,12 +344,31 @@
     </div>
   </div>
 
+  <!-- User Edit Modal -->
+  <div class="modal-overlay" id="userModal" onclick="if(event.target===this) closeModal('userModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="userModalTitle">Edit User</h3><button class="btn btn-outline" onclick="closeModal('userModal')">✕</button></div>
+      <form onsubmit="saveUserModal(event)">
+        <input type="hidden" id="editPhone" />
+        <div class="field" style="margin-bottom:10px;"><label>Recharge Balance (₹)</label><input id="uRec" type="number" required /></div>
+        <div class="field" style="margin-bottom:10px;"><label>Available Balance (₹)</label><input id="uBal" type="number" required /></div>
+        <div class="field" style="margin-bottom:10px;"><label>Total Income (₹)</label><input id="uInc" type="number" required /></div>
+        <div class="field" style="margin-bottom:10px;"><label>Team Count (Milestone /20)</label><input id="uTeam" type="number" min="0" required /></div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>VIP Tier</label>
+          <select id="uVip"><option value="VIP0">VIP0</option><option value="VIP1">VIP1</option><option value="VIP2">VIP2</option></select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update User</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Plan Modal -->
   <div class="modal-overlay" id="planModal" onclick="if(event.target===this) closeModal('planModal')">
     <div class="modal-box">
       <div class="modal-head"><h3 id="planModalTitle">Add Solar Plan</h3><button class="btn btn-outline" onclick="closeModal('planModal')">✕</button></div>
-      <form onsubmit="savePlan(event)">
-        <input type="hidden" id="editPlanIdx" value="-1" />
+      <form onsubmit="savePlanModal(event)">
+        <input type="hidden" id="planIdx" value="-1" />
         <div class="field" style="margin-bottom:10px;"><label>Plan Name</label><input id="pName" required /></div>
         <div class="form-grid" style="margin-bottom:10px;">
           <div class="field"><label>Type</label><select id="pType"><option value="Normal">Normal</option><option value="VIP">VIP</option></select></div>
@@ -360,23 +388,8 @@
       <form onsubmit="saveGateway(event)">
         <div class="field" style="margin-bottom:12px;"><label>Merchant ID</label><input id="input-mchid" type="text" required /></div>
         <div class="field" style="margin-bottom:12px;"><label>API Key</label><input id="input-apikey" type="text" required /></div>
-        <div class="field" style="margin-bottom:16px;"><label>Min Recharge (₹)</label><input id="input-minamt" type="number" min="1" required /></div>
+        <div class="field" style="margin-bottom:16px;"><label>Min Recharge Amount (₹)</label><input id="input-minamt" type="number" min="1" required /></div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Save</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Edit User Modal -->
-  <div class="modal-overlay" id="userModal" onclick="if(event.target===this) closeModal('userModal')">
-    <div class="modal-box">
-      <div class="modal-head"><h3 id="userModalTitle">Edit User</h3><button class="btn btn-outline" onclick="closeModal('userModal')">✕</button></div>
-      <form onsubmit="saveUserEdit(event)">
-        <input type="hidden" id="editUserKey" />
-        <div class="field" style="margin-bottom:10px;"><label>Recharge Balance (₹)</label><input id="uRec" type="number" required /></div>
-        <div class="field" style="margin-bottom:10px;"><label>Available Balance (₹)</label><input id="uBal" type="number" required /></div>
-        <div class="field" style="margin-bottom:10px;"><label>Total Income (₹)</label><input id="uInc" type="number" required /></div>
-        <div class="field" style="margin-bottom:14px;"><label>VIP Tier</label><select id="uVip"><option value="VIP0">VIP0</option><option value="VIP1">VIP1</option><option value="VIP2">VIP2</option></select></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Update User</button>
       </form>
     </div>
   </div>
@@ -384,20 +397,17 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const ADMIN_CREDENTIALS = { user: 'admin', pass: 'Solar@2026' };
+    const ADMIN_AUTH = { user: 'admin', pass: 'Solar@2026' };
 
-    function checkAdminSession() {
-      const ok = sessionStorage.getItem('sp_admin_auth') === 'true';
-      document.getElementById('adminLoginOverlay').classList.toggle('hidden', ok);
+    function checkSession() {
+      document.getElementById('adminLoginOverlay').classList.toggle('hidden', sessionStorage.getItem('sp_admin_auth') === 'true');
     }
     function handleAdminLogin(e) {
       e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
-      if (u === ADMIN_CREDENTIALS.user && p === ADMIN_CREDENTIALS.pass) {
+      if (document.getElementById('loginUser').value.trim() === ADMIN_AUTH.user && document.getElementById('loginPass').value === ADMIN_AUTH.pass) {
         sessionStorage.setItem('sp_admin_auth', 'true');
         document.getElementById('loginErr').style.display = 'none';
-        document.getElementById('adminLoginOverlay').classList.add('hidden');
+        checkSession();
         showToast('Welcome back, Admin!');
       } else {
         document.getElementById('loginErr').style.display = 'block';
@@ -405,20 +415,21 @@
     }
     function handleAdminLogout() {
       sessionStorage.removeItem('sp_admin_auth');
-      document.getElementById('adminLoginOverlay').classList.remove('hidden');
+      checkSession();
     }
-    checkAdminSession();
+    checkSession();
 
     let usersMap = {};
-    let products = [];
     let rechargesMap = {};
-    let withdrawalsList = [];
+    let rootWithdrawals = [];
+    let plansList = [];
+    let regChartInst = null;
+    let txChartInst = null;
 
-    function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+    const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+      t.textContent = msg; t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
     }
     function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
@@ -434,24 +445,39 @@
       closeSidebar();
     }
 
+    function getAllWithdrawals() {
+      const rows = [];
+      Object.entries(usersMap).forEach(([phone, u]) => {
+        if (!u || !Array.isArray(u.withdrawals)) return;
+        u.withdrawals.forEach((w, idx) => rows.push({ source: 'user', phone, idx, ...w }));
+      });
+      rootWithdrawals.forEach((w, idx) => {
+        if (w) rows.push({ source: 'root', phone: w.phone || w.user || '-', idx, ...w });
+      });
+      return rows;
+    }
+
     function renderKPIs() {
       const users = Object.values(usersMap).filter(Boolean);
       const recs = Object.values(rechargesMap).filter(Boolean);
-      const totalRec = recs.filter(r => r.status === 'Approved').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const wits = getAllWithdrawals();
       const pendRec = recs.filter(r => r.status === 'Pending').length;
-      const pendWit = withdrawalsList.filter(w => w.status === 'Pending').length;
-      const totalBal = users.reduce((s, u) => s + Number(u.balance || u.activeBalance || 0) + Number(u.rechargeBalance || 0), 0);
+      const pendWit = wits.filter(w => w.status === 'Pending').length;
+      const totalRec = recs.filter(r => r.status === 'Approved').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totalWit = wits.filter(w => w.status === 'Approved').reduce((s, w) => s + Number(w.amount || 0), 0);
+      const totalEarn = users.reduce((s, u) => s + Number(u.totalIncome || 0), 0);
+      const totalBal = users.reduce((s, u) => s + Number(u.balance || 0) + Number(u.rechargeBalance || 0), 0);
 
       document.getElementById('navRecBadge').textContent = pendRec;
       document.getElementById('navWitBadge').textContent = pendWit;
 
       const cards = [
         { label: 'Total Users', val: users.length, color: '#0ea5e9', icon: '👥' },
-        { label: 'Total Wallet Balance', val: fmt(totalBal), color: '#10b981', icon: '👛' },
+        { label: 'Wallet Balance', val: fmt(totalBal), color: '#10b981', icon: '👛' },
         { label: 'Approved Recharge', val: fmt(totalRec), color: '#f5b301', icon: '₹' },
+        { label: 'Approved Withdraw', val: fmt(totalWit), color: '#ef4444', icon: '🏧' },
         { label: 'Pending Recharge', val: pendRec, color: '#0b6e99', icon: '⏳' },
-        { label: 'Pending Withdraw', val: pendWit, color: '#ef4444', icon: '🏧' },
-        { label: 'Active Plans', val: products.length, color: '#0284c7', icon: '☀️' }
+        { label: 'Pending Withdraw', val: pendWit, color: '#0284c7', icon: '🕒' }
       ];
       document.getElementById('kpiGrid').innerHTML = cards.map(c => `
         <div class="kpi-card">
@@ -461,68 +487,94 @@
           </div>
         </div>
       `).join('');
+
+      renderCharts(users.length, totalRec, totalWit, totalEarn);
+    }
+
+    function renderCharts(userCount, recAmt, witAmt, earnAmt) {
+      const regCtx = document.getElementById('regChart');
+      if (regChartInst) regChartInst.destroy();
+      regChartInst = new Chart(regCtx, {
+        type: 'line',
+        data: {
+          labels: ['D1','D2','D3','D4','D5','D6','Today'],
+          datasets: [{ data: [0, 1, 2, 2, 3, Math.max(userCount - 1, 0), userCount], borderColor: '#0b6e99', borderWidth: 2.5, tension: 0.35, fill: false }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const txCtx = document.getElementById('txChart');
+      if (txChartInst) txChartInst.destroy();
+      const vals = [recAmt, witAmt, earnAmt];
+      const total = vals.reduce((a, b) => a + b, 0);
+      txChartInst = new Chart(txCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Recharge', 'Withdraw', 'Income'],
+          datasets: [{ data: total ? vals : [1, 1, 1], backgroundColor: ['#f5b301', '#10b981', '#0b6e99'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+      });
+      document.getElementById('txLegend').innerHTML = `
+        <div class="legend-item"><span class="legend-dot" style="background:#f5b301"></span>Recharge: ${fmt(recAmt)}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Withdraw: ${fmt(witAmt)}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#0b6e99"></span>Income: ${fmt(earnAmt)}</div>
+      `;
     }
 
     function renderMembers(filter = '') {
       const q = filter.toLowerCase();
       document.getElementById('membersBody').innerHTML = Object.entries(usersMap)
-        .filter(([k, u]) => u && (String(k).toLowerCase().includes(q) || String(u.phone || '').includes(q)))
+        .filter(([k, u]) => u && (k.toLowerCase().includes(q) || String(u.phone || '').includes(q)))
         .map(([k, u]) => `
           <tr>
-            <td><strong>${u.phone || u.id || k}</strong></td>
-            <td><span class="badge vip">${u.vipTier || (u.hasVip ? 'VIP1' : 'VIP0')}</span></td>
+            <td><strong>${u.phone || k}</strong></td>
+            <td><span class="badge vip">${u.vipTier || 'VIP0'}</span></td>
             <td>${fmt(u.rechargeBalance)}</td>
-            <td>${fmt(u.balance ?? u.activeBalance ?? 0)}</td>
+            <td>${fmt(u.balance)}</td>
             <td>${fmt(u.totalIncome)}</td>
+            <td>${Number(u.teamCount || 0)}/20</td>
             <td><span class="badge ${u.blocked ? 'blocked' : 'active'}">${u.blocked ? 'Blocked' : 'Active'}</span></td>
             <td class="actions">
-              <button class="btn btn-info" onclick="openEditUser('${k}')">Edit</button>
+              <button class="btn btn-info" onclick="openUserModal('${k}')">Edit</button>
               <button class="btn ${u.blocked ? 'btn-success' : 'btn-danger'}" onclick="toggleBlock('${k}')">${u.blocked ? 'Unblock' : 'Block'}</button>
             </td>
           </tr>
         `).join('');
     }
 
-    function openEditUser(key) {
-      const u = usersMap[key];
-      if (!u) return;
-      document.getElementById('editUserKey').value = key;
-      document.getElementById('userModalTitle').textContent = `Edit ${u.phone || key}`;
+    function openUserModal(phone) {
+      const u = usersMap[phone] || {};
+      document.getElementById('editPhone').value = phone;
+      document.getElementById('userModalTitle').textContent = 'Edit ' + phone;
       document.getElementById('uRec').value = Number(u.rechargeBalance || 0);
-      document.getElementById('uBal').value = Number(u.balance ?? u.activeBalance ?? 0);
+      document.getElementById('uBal').value = Number(u.balance || 0);
       document.getElementById('uInc').value = Number(u.totalIncome || 0);
+      document.getElementById('uTeam').value = Number(u.teamCount || 0);
       document.getElementById('uVip').value = u.vipTier || 'VIP0';
       document.getElementById('userModal').classList.add('show');
     }
-    function saveUserEdit(e) {
+    function saveUserModal(e) {
       e.preventDefault();
-      const key = document.getElementById('editUserKey').value;
-      const u = usersMap[key] || {};
-      const updates = {
+      const phone = document.getElementById('editPhone').value;
+      db.ref('users/' + phone).update({
         rechargeBalance: Number(document.getElementById('uRec').value),
         balance: Number(document.getElementById('uBal').value),
-        activeBalance: Number(document.getElementById('uBal').value),
         totalIncome: Number(document.getElementById('uInc').value),
+        teamCount: Number(document.getElementById('uTeam').value),
         vipTier: document.getElementById('uVip').value
-      };
-      db.ref('users/' + key).update(updates).then(() => {
-        closeModal('userModal');
-        showToast('User updated live!');
-      });
+      }).then(() => { closeModal('userModal'); showToast('User updated live!'); });
     }
-    function toggleBlock(key) {
-      const cur = !!usersMap[key]?.blocked;
-      db.ref('users/' + key).update({ blocked: !cur }).then(() => showToast('Status updated!'));
+    function toggleBlock(phone) {
+      db.ref('users/' + phone).update({ blocked: !usersMap[phone]?.blocked }).then(() => showToast('Status updated!'));
     }
 
     function renderProducts() {
-      document.getElementById('productsBody').innerHTML = products.map((p, i) => `
+      document.getElementById('productsBody').innerHTML = plansList.map((p, i) => `
         <tr>
           <td><strong>${p.name}</strong></td>
           <td><span class="badge ${p.type === 'VIP' ? 'vip' : 'active'}">${p.type}</span></td>
-          <td>${fmt(p.price)}</td>
-          <td>${fmt(p.daily)}</td>
-          <td>${p.days} day(s)</td>
+          <td>${fmt(p.price)}</td><td>${fmt(p.daily)}</td><td>${p.days} day(s)</td>
           <td class="actions">
             <button class="btn btn-outline" onclick="openPlanModal(${i})">Edit</button>
             <button class="btn btn-danger" onclick="delPlan(${i})">Delete</button>
@@ -531,94 +583,81 @@
       `).join('');
     }
     function openPlanModal(i) {
-      document.getElementById('editPlanIdx').value = i;
-      const p = i >= 0 ? products[i] : { name: '', type: 'Normal', price: '', daily: '', days: 2 };
+      document.getElementById('planIdx').value = i;
+      const p = i >= 0 ? plansList[i] : { name: '', type: 'Normal', price: '', daily: '', days: 2 };
       document.getElementById('planModalTitle').textContent = i >= 0 ? 'Edit Plan' : 'Add Plan';
-      document.getElementById('pName').value = p.name;
-      document.getElementById('pType').value = p.type;
-      document.getElementById('pPrice').value = p.price;
-      document.getElementById('pDaily').value = p.daily;
-      document.getElementById('pDays').value = p.days;
+      document.getElementById('pName').value = p.name; document.getElementById('pType').value = p.type;
+      document.getElementById('pPrice').value = p.price; document.getElementById('pDaily').value = p.daily; document.getElementById('pDays').value = p.days;
       document.getElementById('planModal').classList.add('show');
     }
-    function savePlan(e) {
+    function savePlanModal(e) {
       e.preventDefault();
-      const i = Number(document.getElementById('editPlanIdx').value);
-      const item = {
-        name: document.getElementById('pName').value.trim(),
-        type: document.getElementById('pType').value,
-        price: Number(document.getElementById('pPrice').value),
-        daily: Number(document.getElementById('pDaily').value),
-        days: Number(document.getElementById('pDays').value)
-      };
-      if (i >= 0) products[i] = item; else products.push(item);
-      db.ref('plans').set(products).then(() => { closeModal('planModal'); showToast('Plan saved!'); });
+      const i = Number(document.getElementById('planIdx').value);
+      const item = { name: document.getElementById('pName').value.trim(), type: document.getElementById('pType').value, price: Number(document.getElementById('pPrice').value), daily: Number(document.getElementById('pDaily').value), days: Number(document.getElementById('pDays').value) };
+      if (i >= 0) plansList[i] = item; else plansList.push(item);
+      db.ref('plans').set(plansList).then(() => { closeModal('planModal'); showToast('Plan saved!'); });
     }
-    function delPlan(i) {
-      products.splice(i, 1);
-      db.ref('plans').set(products).then(() => showToast('Plan deleted!'));
-    }
+    function delPlan(i) { plansList.splice(i, 1); db.ref('plans').set(plansList).then(() => showToast('Plan deleted!')); }
 
     function renderRecharges() {
       document.getElementById('rechargeBody').innerHTML = Object.entries(rechargesMap).reverse().map(([k, r]) => `
         <tr>
-          <td><strong>${r.orderId || k}</strong></td>
-          <td>${r.phone || r.user || '-'}</td>
-          <td><strong>${fmt(r.amount)}</strong></td>
-          <td>${r.date || '-'}</td>
+          <td>${r.orderId || k}</td><td>${r.phone || '-'}</td><td><strong>${fmt(r.amount)}</strong></td><td>${r.date || '-'}</td>
           <td><span class="badge ${(r.status || 'pending').toLowerCase()}">${r.status || 'Pending'}</span></td>
           <td class="actions">
             ${(r.status || 'Pending') === 'Pending'
-              ? `<button class="btn btn-success" onclick="setRecStatus('${k}','Approved')">Approve</button>
-                 <button class="btn btn-danger" onclick="setRecStatus('${k}','Rejected')">Reject</button>`
+              ? `<button class="btn btn-success" onclick="setRechargeStatus('${k}','Approved')">Approve</button><button class="btn btn-danger" onclick="setRechargeStatus('${k}','Rejected')">Reject</button>`
               : 'Done'}
           </td>
         </tr>
       `).join('');
     }
-    function setRecStatus(key, status) {
+    function setRechargeStatus(key, status) {
       const r = rechargesMap[key];
       if (!r) return;
       db.ref('recharges/' + key).update({ status }).then(() => {
         if (status === 'Approved' && r.phone && usersMap[r.phone]) {
-          const next = Number(usersMap[r.phone].rechargeBalance || 0) + Number(r.amount || 0);
-          db.ref('users/' + r.phone).update({ rechargeBalance: next });
+          const nextRec = Number(usersMap[r.phone].rechargeBalance || 0) + Number(r.amount || 0);
+          db.ref('users/' + r.phone).update({ rechargeBalance: nextRec });
         }
         showToast(`Recharge ${status}!`);
       });
     }
 
-    function renderWithdrawals() {
-      document.getElementById('withdrawBody').innerHTML = withdrawalsList.map((w, i) => `
+    function renderWithdrawals(filter = 'all') {
+      const rows = getAllWithdrawals().filter(w => filter === 'all' || w.status === filter);
+      document.getElementById('withdrawBody').innerHTML = rows.map(w => `
         <tr>
-          <td>${w.user || w.phone || '-'}</td>
-          <td>${w.bank || w.method || '-'}</td>
-          <td><strong>${fmt(w.amount)}</strong></td>
-          <td>${w.date || '-'}</td>
+          <td>${w.phone}</td><td>${w.bank || '-'}</td><td><strong>${fmt(w.amount)}</strong></td><td>${w.date || '-'}</td>
           <td><span class="badge ${(w.status || 'pending').toLowerCase()}">${w.status || 'Pending'}</span></td>
           <td class="actions">
             ${w.status === 'Pending'
-              ? `<button class="btn btn-success" onclick="setWitStatus(${i},'Approved')">Approve</button>
-                 <button class="btn btn-danger" onclick="setWitStatus(${i},'Rejected')">Reject</button>`
+              ? `<button class="btn btn-success" onclick="setWithdrawStatus('${w.source}','${w.phone}',${w.idx},'Approved')">Approve</button>
+                 <button class="btn btn-danger" onclick="setWithdrawStatus('${w.source}','${w.phone}',${w.idx},'Rejected')">Reject</button>`
               : 'Done'}
           </td>
         </tr>
       `).join('');
     }
-    function setWitStatus(i, status) {
-      withdrawalsList[i].status = status;
-      db.ref('withdrawals').set(withdrawalsList).then(() => showToast(`Withdrawal ${status}!`));
+    function setWithdrawStatus(source, phone, idx, status) {
+      if (source === 'user' && usersMap[phone]?.withdrawals?.[idx]) {
+        const list = [...usersMap[phone].withdrawals];
+        list[idx] = { ...list[idx], status };
+        const patch = { withdrawals: list };
+        if (status === 'Rejected') patch.balance = Number(usersMap[phone].balance || 0) + Number(list[idx].amount || 0);
+        db.ref('users/' + phone).update(patch).then(() => showToast(`Withdrawal ${status}!`));
+      } else if (source === 'root' && rootWithdrawals[idx]) {
+        db.ref('withdrawals/' + idx).update({ status }).then(() => showToast(`Withdrawal ${status}!`));
+      }
     }
 
     function saveGateway(e) {
       e.preventDefault();
-      const mchId = document.getElementById('input-mchid').value.trim();
-      const apiKey = document.getElementById('input-apikey').value.trim();
-      const minAmount = Number(document.getElementById('input-minamt').value || 250);
-      db.ref('gateways/watchpay').update({ mchId, apiKey, minAmount }).then(() => {
-        closeModal('gatewayModal');
-        showToast('WatchPay updated live!');
-      });
+      db.ref('gateways/watchpay').update({
+        mchId: document.getElementById('input-mchid').value.trim(),
+        apiKey: document.getElementById('input-apikey').value.trim(),
+        minAmount: Number(document.getElementById('input-minamt').value || 250)
+      }).then(() => { closeModal('gatewayModal'); showToast('WatchPay updated live!'); });
     }
     function toggleGatewayActive(isActive) {
       db.ref('gateways/watchpay').update({ active: isActive }).then(() => showToast(`WatchPay ${isActive ? 'ON' : 'OFF'}`));
@@ -633,11 +672,10 @@
       }).then(() => showToast('Settings saved!'));
     }
 
-    // Live Firebase listeners
-    db.ref('users').on('value', s => { usersMap = s.val() || {}; renderMembers(); renderKPIs(); });
-    db.ref('plans').on('value', s => { const d = s.val(); products = d ? (Array.isArray(d) ? d.filter(Boolean) : Object.values(d)) : []; renderProducts(); renderKPIs(); });
+    db.ref('users').on('value', s => { usersMap = s.val() || {}; renderMembers(); renderWithdrawals(); renderKPIs(); });
     db.ref('recharges').on('value', s => { rechargesMap = s.val() || {}; renderRecharges(); renderKPIs(); });
-    db.ref('withdrawals').on('value', s => { const d = s.val(); withdrawalsList = d ? (Array.isArray(d) ? d.filter(Boolean) : Object.values(d)) : []; renderWithdrawals(); renderKPIs(); });
+    db.ref('withdrawals').on('value', s => { const d = s.val(); rootWithdrawals = d ? (Array.isArray(d) ? d.filter(Boolean) : Object.values(d)) : []; renderWithdrawals(); renderKPIs(); });
+    db.ref('plans').on('value', s => { const d = s.val(); plansList = d ? (Array.isArray(d) ? d.filter(Boolean) : Object.values(d)) : []; renderPlans(); renderKPIs(); });
     db.ref('gateways/watchpay').on('value', s => {
       const d = s.val() || { mchId: '', apiKey: '', minAmount: 250, active: false };
       document.getElementById('gw-mchid').textContent = d.mchId || 'Not set';
@@ -645,7 +683,6 @@
       document.getElementById('gw-minamt').textContent = fmt(d.minAmount || 250);
       document.getElementById('gw-active').checked = !!d.active;
       document.getElementById('gw-status-text').textContent = d.active ? 'ON' : 'OFF';
-      document.getElementById('gw-status-text').style.color = d.active ? '#10b981' : '#64748b';
       document.getElementById('input-mchid').value = d.mchId || '';
       document.getElementById('input-apikey').value = d.apiKey || '';
       document.getElementById('input-minamt').value = d.minAmount || 250;
