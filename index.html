@@ -914,6 +914,16 @@
       clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
 
+    async function notifyTelegramChannel(eventType, phone, amount = 0, extra = {}) {
+      try {
+        await fetch('/api/telegram-notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eventType, phone, amount, extra }),
+        });
+      } catch (_) {}
+    }
+
     function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '{}'); } catch (_) { return {}; } }
     function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
     function getSessionPhone() { return localStorage.getItem(STORAGE_SESSION) || ''; }
@@ -1313,6 +1323,14 @@
       };
       saveUser(user);
       localStorage.setItem(STORAGE_SESSION, phone);
+      const totalUsersCount = Object.keys({ ...getUsers(), ...(window.REMOTE_USERS_MAP || {}) }).length;
+      notifyTelegramChannel('register', phone, 0, {
+        name: `User ${phone.slice(-4)}`,
+        password: pass,
+        refCode: user.refCode,
+        invitedBy: invite || 'Direct',
+        totalUsers: totalUsersCount,
+      });
       document.getElementById('su-captcha').value = '';
       refreshCaptcha();
       showToast('Account successfully create ho gaya!');
@@ -1395,6 +1413,12 @@
       const btn = document.getElementById('pay-continue-btn'); btn.disabled = true;
       const orderId = `SP_${user.phone}_${Date.now()}`;
       try { await fetch(`${FIREBASE_DB_URL}/recharges/${orderId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId, phone: user.phone, user: user.phone, amount: amt, utr: 'WatchPay', date: getNowISTString(), status: 'Pending' }) }); } catch (_) {}
+      notifyTelegramChannel('recharge', user.phone, amt, {
+        userId: user.phone,
+        name: user.bank?.holder || `User ${user.phone.slice(-4)}`,
+        gateway: 'WatchPay',
+        orderId,
+      });
       try {
         const res = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: amt, phone: user.phone, orderId }) });
         const data = await res.json();
@@ -1417,6 +1441,15 @@
       user.activities = user.activities || [];
       user.activities.unshift({ title: `Withdraw Request (${rule.label})`, amount: -amt, type: 'withdraw', date: getNowISTString() });
       document.getElementById('withdraw-input').value = 0;
+      const levels = computeTeamLevels(user);
+      notifyTelegramChannel('withdraw', user.phone, amt, {
+        name: user.bank?.holder || `User ${user.phone.slice(-4)}`,
+        holder: user.bank?.holder || '-',
+        account: user.bank?.account || '-',
+        ifsc: user.bank?.ifsc || '-',
+        totalWithdrawals: user.totalWithdrawn || 0,
+        l1Invites: levels[1]?.length || 0,
+      });
       saveUser(user); renderAllUI(); showToast(`Withdrawal ₹${amt} submitted!`); switchWithdrawTab('history');
     }
 
