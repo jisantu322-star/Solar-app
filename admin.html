@@ -917,9 +917,53 @@
     loadAdminCredentials();
 
     // ===== DATA STORE (Synced with Firebase) =====
+    function normalizeAdminMember(raw, key = '') {
+      const m = raw && typeof raw === 'object' ? raw : {};
+      const rawPhone = String(m.mobile || m.phone || key || '').trim();
+      const digits = rawPhone.replace(/\D/g, '');
+      const mobile = digits || (rawPhone && rawPhone !== 'undefined' ? rawPhone : '-');
+      const keyRef = String(key || digits || rawPhone || '');
+      const vipTier = String(m.vipTier || '').toUpperCase();
+      return {
+        ...m,
+        _key: keyRef,
+        id: m.id || (digits ? `SP-${digits.slice(-4)}` : (keyRef ? `SP-${keyRef}` : 'N/A')),
+        name: m.name || (digits ? `User ${digits.slice(-4)}` : 'User'),
+        mobile,
+        password: m.password || '',
+        pin: m.pin || '',
+        rechargeBalance: Number(m.rechargeBalance ?? 0),
+        activeBalance: Number(m.activeBalance ?? m.balance ?? 0),
+        totalIncome: Number(m.totalIncome ?? 0),
+        hasVip: Boolean(m.hasVip || (vipTier && vipTier !== 'VIP0')),
+        blocked: Boolean(m.blocked)
+      };
+    }
+
+    function parseUsersSnapshot(snapshotVal) {
+      if (!snapshotVal) return [];
+      if (Array.isArray(snapshotVal)) {
+        return snapshotVal
+          .map((item, idx) => item ? normalizeAdminMember(item, String(idx)) : null)
+          .filter(Boolean);
+      }
+      if (typeof snapshotVal === 'object') {
+        return Object.entries(snapshotVal)
+          .map(([key, item]) => item ? normalizeAdminMember(item, String(key)) : null)
+          .filter(Boolean);
+      }
+      return [];
+    }
+
+    function saveMemberPatch(member, patch) {
+      const targetKey = member?._key || String(member?.mobile || '').replace(/\D/g, '');
+      if (!targetKey) return;
+      db.ref('users/' + encodeURIComponent(targetKey)).update(patch);
+    }
+
     let members = [
-      { id: 'SP-1080', name: 'Demo User', mobile: '9876543210', password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false },
-      { id: 'SP-1081', name: 'Rahul Verma', mobile: '9811223344', password: '', pin: '', rechargeBalance: 720, activeBalance: 1250, totalIncome: 1250, hasVip: true, blocked: false }
+      normalizeAdminMember({ id: 'SP-1080', name: 'Demo User', mobile: '9876543210', password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false }, '9876543210'),
+      normalizeAdminMember({ id: 'SP-1081', name: 'Rahul Verma', mobile: '9811223344', password: '', pin: '', rechargeBalance: 720, activeBalance: 1250, totalIncome: 1250, hasVip: true, blocked: false }, '9811223344')
     ];
     let products = [
       { name: 'Offer Plan–Daily Withdrawal', type: 'Normal', price: 720, daily: 4354, days: 2, icon: '☀️', image: '' },
@@ -1031,9 +1075,11 @@
       document.getElementById('membersBody').innerHTML = members
         .map((m, i) => ({ m, i }))
         .filter(({ m }) => (m.name || '').toLowerCase().includes(q) || (m.mobile || '').includes(q) || (m.id || '').toLowerCase().includes(q))
-        .map(({ m, i }) => `
+        .map(({ m, i }) => {
+          const mobileDisplay = m.mobile && m.mobile !== '-' ? `+91 ${m.mobile}` : '-';
+          return `
           <tr>
-            <td><strong>${m.id}</strong></td><td>${m.name}</td><td>+91 ${m.mobile}</td>
+            <td><strong>${m.id || '-'}</strong></td><td>${m.name || 'User'}</td><td>${mobileDisplay}</td>
             <td><code class="cred">${m.password || '-'}</code></td><td><code class="cred">${m.pin || '-'}</code></td>
             <td><strong>${fmt(m.rechargeBalance)}</strong></td><td><strong>${fmt(m.activeBalance)}</strong></td>
             <td><strong>${fmt(m.totalIncome || 0)}</strong> <button class="btn btn-success" style="padding:3px 7px;font-size:11px;" onclick="quickAddIncome(${i})">+ Income</button></td>
@@ -1041,7 +1087,8 @@
             <td><span class="badge ${m.blocked ? 'blocked' : 'active'}">${m.blocked ? 'Blocked' : 'Active'}</span></td>
             <td class="actions"><button class="btn btn-info" onclick="openEditUser(${i})">Edit Bal / VIP</button><button class="btn ${m.blocked ? 'btn-success' : 'btn-danger'}" onclick="toggleBlock(${i})">${m.blocked ? 'Unblock' : 'Block'}</button></td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
     }
     function quickAddIncome(i) {
       const m = members[i]; if (!m) return;
@@ -1049,8 +1096,10 @@
       if (val === null) return;
       const amt = Number(val);
       if (isNaN(amt) || amt === 0) return showToast('Sahi amount daalein!');
-      m.totalIncome = Math.max(0, Number(m.totalIncome || 0) + amt);
-      db.ref('users').set(members); renderMembers(); renderKPIs();
+      const nextIncome = Math.max(0, Number(m.totalIncome || 0) + amt);
+      m.totalIncome = nextIncome;
+      saveMemberPatch(m, { totalIncome: nextIncome });
+      renderMembers(); renderKPIs();
     }
     function openEditUser(i) {
       const m = members[i];
@@ -1065,18 +1114,28 @@
     function saveUserBalance(e) {
       e.preventDefault();
       const i = Number(document.getElementById('editUserIdx').value);
-      members[i].rechargeBalance = Number(document.getElementById('uRecBal').value);
-      members[i].activeBalance = Number(document.getElementById('uActBal').value);
-      members[i].totalIncome = Number(document.getElementById('uIncBal').value);
-      members[i].hasVip = document.getElementById('uHasVip').value === 'true';
-      db.ref('users').set(members); renderMembers(); renderKPIs(); closeModal('userBalModal'); showToast('User updated live!');
+      const m = members[i]; if (!m) return;
+      const rechargeBalance = Number(document.getElementById('uRecBal').value);
+      const activeBalance = Number(document.getElementById('uActBal').value);
+      const totalIncome = Number(document.getElementById('uIncBal').value);
+      const hasVip = document.getElementById('uHasVip').value === 'true';
+      Object.assign(m, { rechargeBalance, activeBalance, balance: activeBalance, totalIncome, hasVip, vipTier: hasVip ? (m.vipTier && m.vipTier !== 'VIP0' ? m.vipTier : 'VIP1') : 'VIP0' });
+      saveMemberPatch(m, { rechargeBalance, activeBalance, balance: activeBalance, totalIncome, hasVip, vipTier: m.vipTier });
+      renderMembers(); renderKPIs(); closeModal('userBalModal'); showToast('User updated live!');
     }
-    function toggleBlock(i) { members[i].blocked = !members[i].blocked; db.ref('users').set(members); renderMembers(); }
+    function toggleBlock(i) {
+      const m = members[i]; if (!m) return;
+      m.blocked = !m.blocked;
+      saveMemberPatch(m, { blocked: m.blocked });
+      renderMembers();
+    }
     function openAddUserModal() {
       const name = prompt('Enter user name:'); if (!name) return;
-      const mobile = prompt('Enter 10-digit mobile:') || '9999999999';
-      members.push({ id: 'SP-' + (1080 + members.length), name, mobile, password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false });
-      db.ref('users').set(members); renderMembers(); renderKPIs();
+      const mobile = (prompt('Enter 10-digit mobile:') || '9999999999').replace(/\D/g, '');
+      const newUser = normalizeAdminMember({ id: 'SP-' + mobile.slice(-4), name, mobile, phone: mobile, password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false }, mobile);
+      members.push(newUser);
+      db.ref('users/' + encodeURIComponent(mobile)).update(newUser);
+      renderMembers(); renderKPIs();
     }
 
     function renderProducts() {
@@ -1179,7 +1238,7 @@
     renderMembers(); renderProducts(); renderTransactions(); renderWithdrawals(); renderRecharges(); renderBloggers(); renderRedeem(); renderKPIs(); loadGateway();
 
     db.ref('plans').on('value', s => { const d = s.val(); if (d) { products = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderProducts(); } });
-    db.ref('users').on('value', s => { const d = s.val(); if (d) { members = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderMembers(); renderKPIs(); } });
+    db.ref('users').on('value', s => { const d = s.val(); if (d) { members = parseUsersSnapshot(d); renderMembers(); renderKPIs(); } });
     db.ref('withdrawals').on('value', s => { const d = s.val(); if (d) { withdrawals = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderWithdrawals(); renderKPIs(); } });
     db.ref('recharges').on('value', s => { const d = s.val(); if (d) { recharges = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderRecharges(); renderKPIs(); } });
     db.ref('settings/branding').on('value', s => {
@@ -1212,14 +1271,17 @@
     }
     function submitAddUserForm(e) {
       e.preventDefault();
-      const newUser = {
-        id: 'SP-' + (1080 + members.length), name: document.getElementById('auName').value.trim(),
-        mobile: document.getElementById('auMobile').value.trim(), password: document.getElementById('auPass').value,
+      const mobile = document.getElementById('auMobile').value.trim().replace(/\D/g, '');
+      const newUser = normalizeAdminMember({
+        id: 'SP-' + mobile.slice(-4), name: document.getElementById('auName').value.trim(),
+        mobile, phone: mobile, password: document.getElementById('auPass').value,
         pin: document.getElementById('auPin').value, rechargeBalance: Number(document.getElementById('auRecBal').value || 0),
         activeBalance: Number(document.getElementById('auActBal').value || 0), totalIncome: Number(document.getElementById('auIncBal').value || 0),
         hasVip: document.getElementById('auVip').value === 'true', refBy: document.getElementById('auRef').value.trim(), blocked: false
-      };
-      members.push(newUser); db.ref('users').set(members); renderMembers(); renderKPIs(); e.target.reset(); showToast('User added live!');
+      }, mobile);
+      members.push(newUser);
+      db.ref('users/' + encodeURIComponent(mobile)).update(newUser);
+      renderMembers(); renderKPIs(); e.target.reset(); showToast('User added live!');
     }
     function generateInvoicePreview(e) {
       e.preventDefault();
