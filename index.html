@@ -890,6 +890,7 @@
     const STORAGE_USERS = 'solar_app_users_v1';
     const STORAGE_SESSION = 'solar_app_session_v1';
     const STORAGE_REMEMBER = 'solar_app_remember_v1';
+    const STORAGE_SCREEN = 'solar_app_screen_v1';
     const FIREBASE_DB_URL = 'https://solar-a557f-default-rtdb.firebaseio.com';
     window.REMOTE_PLANS = [];
     window.REMOTE_USERS_MAP = {};
@@ -1324,6 +1325,7 @@
 
     function showScreen(id) {
       if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser()) { showToast('Pehle login karein!', true); id = 'screen-auth'; }
+      if (id !== 'screen-auth') localStorage.setItem(STORAGE_SCREEN, id);
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
       window.scrollTo(0, 0);
@@ -1439,7 +1441,9 @@
     }
 
     function handleLogout() {
-      localStorage.removeItem(STORAGE_SESSION); showToast('Logged out successfully.');
+      localStorage.removeItem(STORAGE_SESSION);
+      localStorage.removeItem(STORAGE_SCREEN);
+      showToast('Logged out successfully.');
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-auth').classList.add('active');
       refreshCaptcha();
@@ -1600,12 +1604,10 @@
       const user = getCurrentUser();
       if (sessionPhone && !refParam) {
         if (user) applyDailyIncomeIfDue(user);
-        showScreen('screen-home');
-        syncFromFirebaseLive().then(() => {
-          if (!getCurrentUser() && !window.REMOTE_USERS_MAP?.[sessionPhone]) {
-            handleLogout();
-          }
-        });
+        const savedScreen = localStorage.getItem(STORAGE_SCREEN) || 'screen-home';
+        const validScreen = document.getElementById(savedScreen) ? savedScreen : 'screen-home';
+        showScreen(validScreen);
+        syncFromFirebaseLive();
         setInterval(syncFromFirebaseLive, 8000);
       } else {
         if (sessionPhone && refParam) localStorage.removeItem(STORAGE_SESSION);
