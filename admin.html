@@ -635,6 +635,31 @@
           </div>
         </div>
 
+        <!-- Recharge Settings (Minimum Recharge & Choose Amounts) -->
+        <div class="settings-card">
+          <div class="settings-card-head">💳 Recharge Settings (Min Recharge &amp; Choose Amounts)</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveRechargeSettings(event)">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label>Minimum Recharge (₹)</label>
+                  <div class="input-group"><span class="input-group-prefix">₹</span><input id="recMinAmount" type="number" min="1" value="250" required /></div>
+                </div>
+                <div class="field">
+                  <label>HOT Badge Amount (₹)</label>
+                  <div class="input-group"><span class="input-group-prefix">₹</span><input id="recHotAmount" type="number" min="0" value="520" /></div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Choose Amounts (comma separated)</label>
+                <input id="recAmountsList" type="text" value="720,285,520,1000,2000,4785,5785,6785" placeholder="720,285,520,1000,2000,4785,5785,6785" required />
+              </div>
+              <div class="info-banner">ℹ️ Yeh values live <code>settings/recharge</code> mein save hongi aur app ke Add Money page par dikhengi.</div>
+              <button type="submit" class="settings-btn">💾 Save Recharge Settings</button>
+            </form>
+          </div>
+        </div>
+
         <!-- Welcome Popup Editor -->
         <div class="settings-card">
           <div class="settings-card-head">🎉 Welcome Popup Settings</div>
@@ -1157,6 +1182,23 @@
     db.ref('users').on('value', s => { const d = s.val(); if (d) { members = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderMembers(); renderKPIs(); } });
     db.ref('withdrawals').on('value', s => { const d = s.val(); if (d) { withdrawals = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderWithdrawals(); renderKPIs(); } });
     db.ref('recharges').on('value', s => { const d = s.val(); if (d) { recharges = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderRecharges(); renderKPIs(); } });
+    db.ref('settings/branding').on('value', s => {
+      const b = s.val();
+      if (!b) return;
+      if (b.siteName && document.getElementById('brandSiteName')) document.getElementById('brandSiteName').value = b.siteName;
+      if (typeof b.logoUrl !== 'undefined' && document.getElementById('brandLogoUrl')) document.getElementById('brandLogoUrl').value = b.logoUrl;
+    });
+    db.ref('settings/recharge').on('value', s => {
+      const r = s.val();
+      if (!r) return;
+      if (document.getElementById('recMinAmount')) document.getElementById('recMinAmount').value = Number(r.minRecharge || 250);
+      if (document.getElementById('recHotAmount')) document.getElementById('recHotAmount').value = Number(r.hotAmount || 0);
+      if (document.getElementById('recAmountsList')) {
+        document.getElementById('recAmountsList').value = Array.isArray(r.amounts)
+          ? r.amounts.join(',')
+          : String(r.amounts || '720,285,520,1000,2000,4785,5785,6785');
+      }
+    });
 
     function toggleSubmenu(id, btn) { document.getElementById(id).classList.toggle('open'); btn.classList.toggle('open'); }
     function showSubTab(tabId, title, btn) {
@@ -1187,6 +1229,18 @@
     }
     function saveGeneralSettings(e) { e.preventDefault(); db.ref('settings/general').set({ siteTitle: document.getElementById('gsTitle').value.trim(), signupBonus: Number(document.getElementById('gsSignupBonus').value), referralBonus: Number(document.getElementById('gsRefBonus').value), themeColor: document.getElementById('gsTheme').value }); showToast('General settings saved!'); }
     function saveBrandUrl() { db.ref('settings/branding').update({ siteName: document.getElementById('brandSiteName').value.trim(), logoUrl: document.getElementById('brandLogoUrl').value.trim() }); showToast('Branding updated!'); }
+    function saveRechargeSettings(e) {
+      e.preventDefault();
+      const minRecharge = Math.max(1, Number(document.getElementById('recMinAmount').value || 250));
+      const hotAmount = Math.max(0, Number(document.getElementById('recHotAmount').value || 0));
+      const amounts = String(document.getElementById('recAmountsList').value || '')
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(n => n > 0);
+      if (!amounts.length) { showToast('Kam se kam 1 valid amount daalein!'); return; }
+      db.ref('settings/recharge').set({ minRecharge, hotAmount, amounts });
+      showToast('Recharge settings updated live!');
+    }
     function uploadBrandAsset(inputId, key) {
       const file = document.getElementById(inputId).files[0]; if (!file) return showToast('Choose an image first.');
       const reader = new FileReader(); reader.onload = ev => { db.ref('settings/branding/' + key).set(ev.target.result); showToast(`${key} uploaded!`); }; reader.readAsDataURL(file);
