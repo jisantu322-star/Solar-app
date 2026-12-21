@@ -1177,11 +1177,45 @@
       document.getElementById('transactionsBody').innerHTML = transactions.filter(t => filter === 'all' || t.type === filter)
         .map(t => `<tr><td><strong>${t.id}</strong></td><td>${t.user}</td><td><span class="badge ${t.type === 'Withdraw' ? 'debit' : 'credit'}">${t.type}</span></td><td><strong>${fmt(t.amount)}</strong></td><td>${t.date}</td><td>${t.note}</td></tr>`).join('');
     }
-    function renderWithdrawals(filter = 'all') {
-      document.getElementById('withdrawBody').innerHTML = withdrawals.filter(w => filter === 'all' || w.status === filter)
-        .map((w, i) => `<tr><td><strong>${w.id}</strong></td><td>${w.user}</td><td>${w.method}</td><td><strong>${fmt(w.amount)}</strong></td><td><span class="badge ${w.status.toLowerCase()}">${w.status}</span></td><td class="actions">${w.status === 'Pending' || w.status === 'Processing' ? `<button class="btn btn-info" onclick="setWit(${i},'Processing')">Processing</button><button class="btn btn-success" onclick="setWit(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setWit(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`).join('');
+    function normalizeWithdrawalRecord(raw, key = '') {
+      const w = raw && typeof raw === 'object' ? raw : {};
+      const id = w.id || w.withdrawId || key || 'N/A';
+      const user = w.user || w.phone || w.mobile || '-';
+      const method = w.method || w.payoutMethod || w.bank || (w.bankName && w.account ? `${w.bankName} ••••${String(w.account).slice(-4)}` : (w.bankName || '-'));
+      const status = w.status || 'Pending';
+      return {
+        ...w,
+        _key: String(key || id),
+        id,
+        user,
+        method,
+        amount: Number(w.amount || 0),
+        status
+      };
     }
-    function setWit(i, st) { withdrawals[i].status = st; db.ref('withdrawals').set(withdrawals); renderWithdrawals(); renderKPIs(); }
+
+    function renderWithdrawals(filter = 'all') {
+      const list = withdrawals.map((w, i) => ({ w: normalizeWithdrawalRecord(w, w?._key || w?.id || w?.withdrawId || String(i)), i }));
+      document.getElementById('withdrawBody').innerHTML = list
+        .filter(({ w }) => filter === 'all' || w.status === filter)
+        .map(({ w, i }) => {
+          const stLower = String(w.status || 'pending').toLowerCase();
+          const canAct = w.status === 'Pending' || w.status === 'Processing';
+          return `<tr><td><strong>${w.id}</strong></td><td>${w.user}</td><td>${w.method}</td><td><strong>${fmt(w.amount)}</strong></td><td><span class="badge ${stLower}">${w.status}</span></td><td class="actions">${canAct ? `<button class="btn btn-info" onclick="setWit(${i},'Processing')">Processing</button><button class="btn btn-success" onclick="setWit(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setWit(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`;
+        }).join('');
+    }
+    function setWit(i, st) {
+      const w = withdrawals[i];
+      if (!w) return;
+      const norm = normalizeWithdrawalRecord(w, w?._key || w?.id || w?.withdrawId || String(i));
+      w.status = st;
+      if (norm._key && !Array.isArray(withdrawals)) {
+        db.ref('withdrawals/' + encodeURIComponent(norm._key)).update({ status: st });
+      } else {
+        db.ref('withdrawals').set(withdrawals);
+      }
+      renderWithdrawals(); renderKPIs();
+    }
     function renderRecharges() {
       document.getElementById('rechargeBody').innerHTML = recharges.map((r, i) => `<tr><td><strong>${r.id}</strong></td><td>${r.user}</td><td><strong>${fmt(r.amount)}</strong></td><td>${r.utr}</td><td>${r.date}</td><td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td><td class="actions">${r.status === 'Pending' ? `<button class="btn btn-success" onclick="setRec(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setRec(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`).join('');
     }
@@ -1239,7 +1273,16 @@
 
     db.ref('plans').on('value', s => { const d = s.val(); if (d) { products = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderProducts(); } });
     db.ref('users').on('value', s => { const d = s.val(); if (d) { members = parseUsersSnapshot(d); renderMembers(); renderKPIs(); } });
-    db.ref('withdrawals').on('value', s => { const d = s.val(); if (d) { withdrawals = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderWithdrawals(); renderKPIs(); } });
+    db.ref('withdrawals').on('value', s => {
+      const d = s.val();
+      if (d) {
+        withdrawals = Array.isArray(d)
+          ? d.map((item, idx) => item ? normalizeWithdrawalRecord(item, String(idx)) : null).filter(Boolean)
+          : Object.entries(d).map(([k, item]) => item ? normalizeWithdrawalRecord(item, k) : null).filter(Boolean);
+        renderWithdrawals();
+        renderKPIs();
+      }
+    });
     db.ref('recharges').on('value', s => { const d = s.val(); if (d) { recharges = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderRecharges(); renderKPIs(); } });
     db.ref('settings/branding').on('value', s => {
       const b = s.val();
