@@ -968,16 +968,17 @@
         ]);
 
         const plansData = await plansRes.json();
-        if (Array.isArray(plansData)) {
-          plansData.forEach(p => {
-            if (!p || !p.name) return;
-            if (p.type === 'VIP') {
-              PLANS.vip600 = { ...PLANS.vip600, name: p.name, price: Number(p.price || PLANS.vip600.price), daily: Number(p.daily || PLANS.vip600.daily), days: Number(p.days || PLANS.vip600.days) };
-            } else {
-              PLANS.offer720 = { ...PLANS.offer720, name: p.name, price: Number(p.price || PLANS.offer720.price), daily: Number(p.daily || PLANS.offer720.daily), days: Number(p.days || PLANS.offer720.days) };
-            }
-          });
-        }
+        const planItems = Array.isArray(plansData)
+          ? plansData.filter(Boolean)
+          : (plansData && typeof plansData === 'object' ? Object.values(plansData).filter(Boolean) : []);
+        planItems.forEach(p => {
+          if (!p || !p.name) return;
+          if (p.type === 'VIP') {
+            PLANS.vip600 = { ...PLANS.vip600, name: p.name, price: Number(p.price ?? PLANS.vip600.price), daily: Number(p.daily ?? PLANS.vip600.daily), days: Number(p.days ?? PLANS.vip600.days) };
+          } else {
+            PLANS.offer720 = { ...PLANS.offer720, name: p.name, price: Number(p.price ?? PLANS.offer720.price), daily: Number(p.daily ?? PLANS.offer720.daily), days: Number(p.days ?? PLANS.offer720.days) };
+          }
+        });
 
         const brand = await brandRes.json();
         if (brand?.siteName) {
@@ -1004,8 +1005,57 @@
           VIP_WITHDRAW_RULES.VIP2.feePct = Number(wd.feePercent || 0);
         }
 
+        renderPlansUI();
         if (getCurrentUser()) renderAllUI();
       } catch (_) {}
+    }
+
+    function renderPlansUI() {
+      const normal = PLANS.offer720;
+      const vip = PLANS.vip600;
+      const fmtInt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+      const normalTotal = Number(normal.daily || 0) * Number(normal.days || 1);
+      const vipTotal = Number(vip.daily || 0) * Number(vip.days || 1);
+
+      const normalCard = document.querySelector('#plans-normal .card');
+      if (normalCard) {
+        const titleEl = normalCard.querySelector('.plan-title');
+        if (titleEl) titleEl.textContent = normal.name;
+        const vals = normalCard.querySelectorAll('.pm-box strong');
+        if (vals[0]) vals[0].textContent = fmtInt(normal.price);
+        if (vals[1]) vals[1].textContent = fmtInt(normal.daily);
+        if (vals[2]) vals[2].textContent = String(normal.days);
+        if (vals[3]) vals[3].textContent = fmtInt(normalTotal);
+        const btn = normalCard.querySelector('button[onclick*="offer720"]');
+        if (btn) btn.innerHTML = `⚡ Buy now (${fmtInt(normal.price)})`;
+      }
+
+      const homeCard = document.querySelector('#screen-home .card');
+      if (homeCard) {
+        const titleEl = homeCard.querySelector('.plan-title');
+        if (titleEl) titleEl.textContent = normal.name;
+        const hVals = homeCard.querySelectorAll('.pm-box strong');
+        if (hVals[0]) hVals[0].textContent = fmtInt(normal.price);
+        if (hVals[1]) hVals[1].textContent = fmtInt(normal.daily);
+        if (hVals[2]) hVals[2].textContent = String(normal.days);
+        if (hVals[3]) hVals[3].textContent = fmtInt(normalTotal);
+        const hBtn = homeCard.querySelector('button[onclick*="offer720"]');
+        if (hBtn) hBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Buy now (${fmtInt(normal.price)})`;
+      }
+
+      const vipCard = document.querySelector('#plans-vip .card');
+      if (vipCard) {
+        const titleEl = vipCard.querySelector('.plan-title');
+        if (titleEl) titleEl.textContent = vip.name;
+        const vVals = vipCard.querySelectorAll('.pm-box strong');
+        if (vVals[0]) vVals[0].textContent = fmtInt(vip.price);
+        if (vVals[1]) vVals[1].textContent = fmtInt(vip.daily);
+        if (vVals[2]) vVals[2].textContent = String(vip.days);
+        if (vVals[3]) vVals[3].textContent = fmtInt(vipTotal);
+        const vBtn = vipCard.querySelector('button[onclick*="vip600"]');
+        if (vBtn) vBtn.innerHTML = `👑 Buy now (${fmtInt(vip.price)})`;
+      }
     }
 
     function showScreen(id) {
@@ -1013,6 +1063,7 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id)?.classList.add('active');
       window.scrollTo(0, 0);
+      renderPlansUI();
       if (getCurrentUser()) renderAllUI();
     }
 
@@ -1080,7 +1131,7 @@
       if (cap !== actualCap) { refreshCaptcha(); return showToast('Galat verification code!', true); }
       if (getUsers()[phone]) return showToast('Yeh mobile number pehle se registered hai!', true);
       const user = {
-        phone, password: pass, refCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+        phone, password: pass, refCode: Math.random().toString(36).substring(2, 6).toUpperCase(),
         invitedBy: invite || '', vipTier: 'VIP0', teamCount: 0, balance: 0, rechargeBalance: 0, totalIncome: 0, totalWithdrawn: 0,
         bank: null, orders: [], withdrawals: [],
         activities: [{ title: 'Account Created', amount: 0, type: 'info', date: getNowISTString() }],
@@ -1214,6 +1265,7 @@
 
     function renderAllUI() {
       const user = getCurrentUser(); if (!user) return;
+      renderPlansUI();
       const bal = Number(user.balance || 0);
       const masked = '+91 ' + user.phone.slice(0, 3) + '****' + user.phone.slice(-3);
       document.getElementById('home-greeting').innerText = `⚡ Hello, ${user.phone} (${user.vipTier || 'VIP0'})`;
@@ -1236,6 +1288,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       updateWaterMilestone(0, 20);
+      renderPlansUI();
       const user = getCurrentUser();
       if (user) {
         applyDailyIncomeIfDue(user);
