@@ -1514,7 +1514,8 @@
       const user = getCurrentUser(); if (!user) return;
       const btn = document.getElementById('pay-continue-btn'); btn.disabled = true;
       const orderId = `SP_${user.phone}_${Date.now()}`;
-      try { await fetch(`${FIREBASE_DB_URL}/recharges/${orderId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId, phone: user.phone, user: user.phone, amount: amt, utr: 'WatchPay', date: getNowISTString(), status: 'Pending' }) }); } catch (_) {}
+      try { await fetch(`${FIREBASE_DB_URL}/recharges/${orderId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: orderId, orderId, phone: user.phone, user: user.phone, amount: amt, utr: 'WatchPay', date: getNowISTString(), status: 'Pending' }) }); } catch (_) {}
+      notifyTelegramChannel('recharge', user.phone, amt, { userId: user.phone, name: user.name || `User ${user.phone.slice(-4)}`, gateway: 'WatchPay', orderId, status: 'Pending', date: getNowISTString() });
       try {
         const res = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: amt, phone: user.phone, orderId }) });
         const data = await res.json();
@@ -1540,11 +1541,14 @@
       const withdrawId = `WD_${user.phone}_${Date.now()}`;
       const bankSummary = `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`;
       const wdRecord = {
+        id: withdrawId,
         withdrawId,
         phone: user.phone,
         user: user.phone,
         amount: amt,
         vip: rule.label,
+        method: bankSummary,
+        payoutMethod: bankSummary,
         bank: bankSummary,
         holder: user.bank?.holder || '-',
         bankName: user.bank?.bankName || '-',
@@ -1652,6 +1656,18 @@
         if (rem) document.getElementById('li-phone').value = rem;
         syncFromFirebaseLive();
         setInterval(syncFromFirebaseLive, 8000);
+      }
+      const wdInp = document.getElementById('withdraw-input');
+      if (wdInp) {
+        const updateWdSummary = () => {
+          const val = Math.max(0, Number(wdInp.value || 0));
+          const reqEl = document.getElementById('wd-sum-req');
+          const getEl = document.getElementById('wd-sum-get');
+          if (reqEl) reqEl.innerText = `₹${val.toFixed(2)}`;
+          if (getEl) getEl.innerText = `₹${val.toFixed(2)}`;
+        };
+        wdInp.addEventListener('input', updateWdSummary);
+        updateWdSummary();
       }
     });
   </script>
