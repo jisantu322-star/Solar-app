@@ -1677,7 +1677,6 @@
       const btn = document.getElementById('pay-continue-btn'); btn.disabled = true;
       const orderId = `SP_${user.phone}_${Date.now()}`;
       try { await fetch(`${FIREBASE_DB_URL}/recharges/${orderId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: orderId, orderId, phone: user.phone, user: user.phone, amount: amt, utr: 'WatchPay', date: getNowISTString(), status: 'Pending' }) }); } catch (_) {}
-      notifyTelegramChannel('recharge', user.phone, amt, { userId: user.phone, name: user.name || `User ${user.phone.slice(-4)}`, gateway: 'WatchPay', orderId, status: 'Pending', date: getNowISTString() });
       try {
         const res = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: amt, phone: user.phone, orderId }) });
         const data = await res.json();
