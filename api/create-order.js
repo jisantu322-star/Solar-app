@@ -1,4 +1,4 @@
-import crypto from "crypto";
+const crypto = require('crypto');
 
 function makeSign(params, secretKey) {
   const sortedKeys = Object.keys(params)
@@ -6,133 +6,78 @@ function makeSign(params, secretKey) {
       (k) =>
         params[k] !== undefined &&
         params[k] !== null &&
-        params[k] !== "" &&
-        k !== "sign" &&
-        k !== "sign_type"
+        params[k] !== '' &&
+        k !== 'sign' &&
+        k !== 'sign_type'
     )
     .sort();
-  const str = sortedKeys.map((k) => `${k}=${params[k]}`).join("&") + `&key=${secretKey}`;
-  return crypto.createHash("md5").update(str).digest("hex");
+
+  const str = sortedKeys.map((k) => `${k}=${params[k]}`).join('&') + `&key=${secretKey}`;
+  return crypto.createHash('md5').update(str).digest('hex');
 }
 
-function extractPayUrl(gwJson) {
-  if (!gwJson || typeof gwJson !== "object") return "";
-  const candidates = [
-    gwJson.payUrl,
-    gwJson.pay_url,
-    gwJson.uniqueUrl,
-    gwJson.uniqueurl,
-    gwJson.url,
-    gwJson.qrcode,
-    gwJson.data?.payUrl,
-    gwJson.data?.pay_url,
-    gwJson.data?.uniqueUrl,
-    gwJson.data?.uniqueurl,
-    gwJson.data?.url,
-    gwJson.result?.payUrl,
-    gwJson.result?.url
-  ];
-  for (const val of candidates) {
-    if (typeof val === "string" && val.trim().startsWith("http")) {
-      return val.trim();
-    }
-  }
-  return "";
-}
-
-export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
     const { amount, phone, userId, orderId } = req.body || {};
-    const numAmount = Number(amount);
-    const cleanPhone = String(phone || "").replace(/\D/g, "");
-
-    if (!numAmount || numAmount < 250) {
-      return res.status(400).json({ ok: false, msg: "Minimum recharge ₹250 hai" });
-    }
-    if (!cleanPhone && !userId) {
-      return res.status(400).json({ ok: false, msg: "Phone number required" });
+    const numAmt = Number(amount);
+    if (!numAmt || numAmt <= 0) {
+      return res.status(400).json({ error: 'Invalid amount' });
     }
 
-    const watchpayDomain = (
-      process.env.WATCHPAY_DOMAIN || "https://api.wataiglobal.com"
-    ).replace(/\/+$/, "");
-    const mchId = (process.env.WATCHPAY_MCH_ID || "").trim();
-    const payKey = (process.env.WATCHPAY_PAY_KEY || "").trim();
-    const payType = (process.env.WATCHPAY_PAY_TYPE || "101").trim();
-
+    const domain = process.env.WATCHPAY_DOMAIN || 'https://api.wataiglobal.com';
+    const mchId = process.env.WATCHPAY_MCH_ID || '';
+    const payKey = process.env.WATCHPAY_PAY_KEY || '';
     if (!mchId || !payKey) {
-      return res.status(500).json({
-        ok: false,
-        msg: "WATCHPAY_MCH_ID ya WATCHPAY_PAY_KEY missing hai"
-      });
+      return res.status(500).json({ error: 'WatchPay credentials missing in env' });
     }
 
-    const proto = req.headers["x-forwarded-proto"] || "https";
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const siteUrl = `${proto}://${host}`;
-    const notifyUrl = process.env.WATCHPAY_NOTIFY_URL || `${siteUrl}/api/webhook`;
-    const mchOrderNo = orderId || `SOL_${cleanPhone || userId}_${Date.now()}`;
-    const now = new Date().toISOString().replace("T", " ").substring(0, 19);
+    const proto = req.headers['x-forwarded-proto'] || 'https';
+    const siteUrl = `${proto}://${req.headers.host}`;
+    const finalOrderId = orderId || `SP_${userId || phone || 'USER'}_${Date.now()}`;
+    const orderDate = new Date().toISOString().replace('T', ' ').substring(0, 19);
 
     const payload = {
-      version: "1.0",
+      version: '1.0',
       mch_id: mchId,
-      notify_url: notifyUrl,
+      notify_url: `${siteUrl}/api/webhook`,
       page_url: `${siteUrl}/`,
-      mch_order_no: mchOrderNo,
-      pay_type: payType,
-      trade_amount: numAmount.toFixed(2),
-      order_date: now,
-      goods_name: "Solar Recharge"
+      mch_order_no: finalOrderId,
+      pay_type: '101',
+      trade_amount: numAmt.toFixed(2),
+      order_date: orderDate,
+      goods_name: 'Solar Power Recharge',
     };
 
     payload.sign = makeSign(payload, payKey);
-    payload.sign_type = "MD5";
+    payload.sign_type = 'MD5';
 
-    const formBody = new URLSearchParams(payload).toString();
-    const endpoint = process.env.WATCHPAY_PAY_URL || `${watchpayDomain}/pay/web`;
-
-    const apiRes = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: formBody
+    const apiRes = await fetch(`${domain}/pay/web`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(payload).toString(),
     });
 
     const rawText = await apiRes.text();
-    let gwJson = {};
+    let data;
     try {
-      gwJson = JSON.parse(rawText);
+      data = JSON.parse(rawText);
     } catch {
-      gwJson = { rawPreview: rawText.replace(/\s+/g, " ").trim().slice(0, 300) };
+      return res.status(502).json({ error: 'Invalid gateway response', raw: rawText.slice(0, 300) });
     }
 
-    const payLink = extractPayUrl(gwJson);
-    const msg = gwJson.msg || gwJson.message || gwJson.errorMsg || gwJson.error || "";
+    const payUrl =
+      data.payInfo ||
+      data.payUrl ||
+      data.url ||
+      (data.data && (data.data.payInfo || data.data.payUrl || data.data.url)) ||
+      null;
 
-    console.log("WATCHPAY_RESP", {
-      httpStatus: apiRes.status,
-      payUrlFound: Boolean(payLink),
-      gwJson
-    });
-
-    return res.status(200).json({
-      ok: Boolean(payLink),
-      orderId: mchOrderNo,
-      payUrl: payLink,
-      uniqueUrl: payLink,
-      code: gwJson.code ?? gwJson.status ?? null,
-      msg: payLink ? "" : (msg || "Recharge gateway response pending"),
-      gateway: gwJson
-    });
+    return res.status(200).json({ ...data, payUrl, orderId: finalOrderId });
   } catch (err) {
-    console.error("CREATE_ORDER_ERR", err);
-    return res.status(500).json({
-      ok: false,
-      msg: err?.message || "Create order failed"
-    });
+    return res.status(500).json({ error: err.message });
   }
-}
+};
