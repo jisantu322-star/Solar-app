@@ -698,7 +698,7 @@
       <div class="sheet">
         <div class="seg-tabs"><div id="tab-normal" class="seg-tab active-teal" onclick="switchPlanTab('normal')"><i class="fa-solid fa-solar-panel"></i> Normal Plans</div><div id="tab-vip" class="seg-tab" onclick="switchPlanTab('vip')"><i class="fa-solid fa-crown" style="color:#f5b301;"></i> VIP Plans</div></div>
         <div id="plans-normal"><div class="card"><div class="plan-title">Offer Plan–Daily Withdrawal</div><div class="plan-banner"><span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span><i class="fa-solid fa-solar-panel" style="font-size:56px;"></i></div><div class="plan-metrics"><div class="pm-box"><strong>₹720</strong><small>PRICE</small></div><div class="pm-box highlight"><strong>₹4,354</strong><small>DAILY</small></div><div class="pm-box"><strong>2</strong><small>DAYS</small></div><div class="pm-box"><strong>₹8,708</strong><small>TOTAL</small></div></div><button type="button" class="btn-primary" onclick="buyPlan('offer720')">⚡ Buy now (₹720)</button></div></div>
-        <div id="plans-vip" style="display:none;"><div class="card"><div class="plan-title">Vip Special – Daily Withdrawal</div><div class="plan-banner"><span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span><i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i></div><div class="plan-metrics"><div class="pm-box"><strong>₹600</strong><small>PRICE</small></div><div class="pm-box highlight"><strong>₹3,806</strong><small>DAILY</small></div><div class="pm-box"><strong>2</strong><small>DAYS</small></div><div class="pm-box"><strong>₹7,612</strong><small>TOTAL</small></div></div><button type="button" class="btn-primary" onclick="buyPlan('vip600')"><i class="fa-solid fa-crown"></i> Buy now (₹600)</button></div></div>
+        <div id="plans-vip" style="display:none;"><div class="card"><div class="plan-title">Vip Special – Daily Withdrawal</div><div class="plan-banner"><span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span><i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i></div><div class="plan-metrics"><div class="pm-box"><strong>₹600</strong><small>PRICE</small></div><div class="pm-box highlight"><strong>₹3,806</strong><small>DAILY</small></div><div class="pm-box"><strong>2</strong><small>DAYS</small></div><div class="pm-box"><strong>₹7,612</strong><small>TOTAL</small></div></div><button type="button" class="btn-primary" onclick="buyPlan('vip600')">👑 Buy now (₹600)</button></div></div>
       </div>
       <nav class="bottom-nav"><div class="nav-item" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div><div class="nav-item active" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div><div class="nav-item" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Card</div><div class="nav-item" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Team</div><div class="nav-item" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>My</div></nav>
     </section>
@@ -897,6 +897,7 @@
     const STORAGE_SESSION = 'solar_app_session_v1';
     const STORAGE_REMEMBER = 'solar_app_remember_v1';
     const FIREBASE_DB_URL = 'https://solar-a557f-default-rtdb.firebaseio.com';
+    window.REMOTE_PLANS = [];
 
     const VIP_WITHDRAW_RULES = {
       VIP0: { label: 'Normal', min: 120, feePct: 0, dailyLimit: 1 },
@@ -971,14 +972,16 @@
         const planItems = Array.isArray(plansData)
           ? plansData.filter(Boolean)
           : (plansData && typeof plansData === 'object' ? Object.values(plansData).filter(Boolean) : []);
-        planItems.forEach(p => {
-          if (!p || !p.name) return;
-          if (p.type === 'VIP') {
-            PLANS.vip600 = { ...PLANS.vip600, name: p.name, price: Number(p.price ?? PLANS.vip600.price), daily: Number(p.daily ?? PLANS.vip600.daily), days: Number(p.days ?? PLANS.vip600.days) };
-          } else {
-            PLANS.offer720 = { ...PLANS.offer720, name: p.name, price: Number(p.price ?? PLANS.offer720.price), daily: Number(p.daily ?? PLANS.offer720.daily), days: Number(p.days ?? PLANS.offer720.days) };
-          }
-        });
+        window.REMOTE_PLANS = planItems;
+
+        const firstNormal = planItems.find(p => p && p.type !== 'VIP');
+        const firstVip = planItems.find(p => p && p.type === 'VIP');
+        if (firstNormal) {
+          PLANS.offer720 = { ...PLANS.offer720, name: firstNormal.name, price: Number(firstNormal.price ?? PLANS.offer720.price), daily: Number(firstNormal.daily ?? PLANS.offer720.daily), days: Number(firstNormal.days ?? PLANS.offer720.days) };
+        }
+        if (firstVip) {
+          PLANS.vip600 = { ...PLANS.vip600, name: firstVip.name, price: Number(firstVip.price ?? PLANS.vip600.price), daily: Number(firstVip.daily ?? PLANS.vip600.daily), days: Number(firstVip.days ?? PLANS.vip600.days) };
+        }
 
         const brand = await brandRes.json();
         if (brand?.siteName) {
@@ -1010,27 +1013,48 @@
       } catch (_) {}
     }
 
-    function renderPlansUI() {
-      const normal = PLANS.offer720;
-      const vip = PLANS.vip600;
-      const fmtInt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+    function buyDynamicPlan(idx) {
+      const user = getCurrentUser();
+      const p = (window.REMOTE_PLANS || [])[idx];
+      if (!user || !p) return;
 
-      const normalTotal = Number(normal.daily || 0) * Number(normal.days || 1);
-      const vipTotal = Number(vip.daily || 0) * Number(vip.days || 1);
+      const price = Number(p.price || 0);
+      const daily = Number(p.daily || 0);
+      const days = Number(p.days || 1);
+      const vipTier = p.type === 'VIP' ? 'VIP2' : 'VIP1';
+      const available = Number(user.rechargeBalance || 0) + Number(user.balance || 0);
 
-      const normalCard = document.querySelector('#plans-normal .card');
-      if (normalCard) {
-        const titleEl = normalCard.querySelector('.plan-title');
-        if (titleEl) titleEl.textContent = normal.name;
-        const vals = normalCard.querySelectorAll('.pm-box strong');
-        if (vals[0]) vals[0].textContent = fmtInt(normal.price);
-        if (vals[1]) vals[1].textContent = fmtInt(normal.daily);
-        if (vals[2]) vals[2].textContent = String(normal.days);
-        if (vals[3]) vals[3].textContent = fmtInt(normalTotal);
-        const btn = normalCard.querySelector('button[onclick*="offer720"]');
-        if (btn) btn.innerHTML = `⚡ Buy now (${fmtInt(normal.price)})`;
+      if (available < price) {
+        setRecharge(price);
+        showToast(`Balance kam hai! Pehle ₹${price} recharge karein.`, true);
+        return showScreen('screen-recharge');
+      }
+      if ((user.rechargeBalance || 0) >= price) user.rechargeBalance -= price;
+      else {
+        const rem = price - Number(user.rechargeBalance || 0);
+        user.rechargeBalance = 0;
+        user.balance -= rem;
       }
 
+      user.orders = user.orders || [];
+      user.orders.unshift({ id: 'ORD-' + Date.now(), name: p.name, price, daily, daysTotal: days, daysLeft: days, earned: 0, vipTier, date: getNowISTString() });
+      user.vipTier = vipTier;
+      user.activities = user.activities || [];
+      user.activities.unshift({ title: `Purchased ${p.name}`, amount: -price, type: 'order', date: getNowISTString() });
+      saveUser(user);
+      renderAllUI();
+      showToast(`${p.name} activate ho gaya!`);
+      showScreen('screen-orders');
+    }
+
+    function renderPlansUI() {
+      const fmtInt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+      const list = Array.isArray(window.REMOTE_PLANS) && window.REMOTE_PLANS.length
+        ? window.REMOTE_PLANS
+        : [PLANS.offer720, PLANS.vip600];
+
+      const normal = PLANS.offer720;
+      const normalTotal = Number(normal.daily || 0) * Number(normal.days || 1);
       const homeCard = document.querySelector('#screen-home .card');
       if (homeCard) {
         const titleEl = homeCard.querySelector('.plan-title');
@@ -1044,17 +1068,47 @@
         if (hBtn) hBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Buy now (${fmtInt(normal.price)})`;
       }
 
-      const vipCard = document.querySelector('#plans-vip .card');
-      if (vipCard) {
-        const titleEl = vipCard.querySelector('.plan-title');
-        if (titleEl) titleEl.textContent = vip.name;
-        const vVals = vipCard.querySelectorAll('.pm-box strong');
-        if (vVals[0]) vVals[0].textContent = fmtInt(vip.price);
-        if (vVals[1]) vVals[1].textContent = fmtInt(vip.daily);
-        if (vVals[2]) vVals[2].textContent = String(vip.days);
-        if (vVals[3]) vVals[3].textContent = fmtInt(vipTotal);
-        const vBtn = vipCard.querySelector('button[onclick*="vip600"]');
-        if (vBtn) vBtn.innerHTML = `👑 Buy now (${fmtInt(vip.price)})`;
+      const normalItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && p.type !== 'VIP');
+      const vipItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && p.type === 'VIP');
+
+      const normalBox = document.getElementById('plans-normal');
+      if (normalBox && normalItems.length) {
+        normalBox.innerHTML = normalItems.map(({ p, idx }) => {
+          const total = Number(p.daily || 0) * Number(p.days || 1);
+          return `
+            <div class="card">
+              <div class="plan-title">${p.name}</div>
+              <div class="plan-banner"><span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span><i class="fa-solid fa-solar-panel" style="font-size:56px;"></i></div>
+              <div class="plan-metrics">
+                <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
+                <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
+                <div class="pm-box"><strong>${Number(p.days || 1)}</strong><small>DAYS</small></div>
+                <div class="pm-box"><strong>${fmtInt(total)}</strong><small>TOTAL</small></div>
+              </div>
+              <button type="button" class="btn-primary" onclick="buyDynamicPlan(${idx})">⚡ Buy now (${fmtInt(p.price)})</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const vipBox = document.getElementById('plans-vip');
+      if (vipBox && vipItems.length) {
+        vipBox.innerHTML = vipItems.map(({ p, idx }) => {
+          const total = Number(p.daily || 0) * Number(p.days || 1);
+          return `
+            <div class="card">
+              <div class="plan-title">${p.name}</div>
+              <div class="plan-banner"><span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span><i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i></div>
+              <div class="plan-metrics">
+                <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
+                <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
+                <div class="pm-box"><strong>${Number(p.days || 1)}</strong><small>DAYS</small></div>
+                <div class="pm-box"><strong>${fmtInt(total)}</strong><small>TOTAL</small></div>
+              </div>
+              <button type="button" class="btn-primary" onclick="buyDynamicPlan(${idx})">👑 Buy now (${fmtInt(p.price)})</button>
+            </div>
+          `;
+        }).join('');
       }
     }
 
