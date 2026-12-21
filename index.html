@@ -1596,14 +1596,19 @@
       updateWaterMilestone(0, 20);
       renderRechargeOptionsUI();
       renderPlansUI();
+      const sessionPhone = getSessionPhone();
       const user = getCurrentUser();
-      if (user && !refParam) {
-        applyDailyIncomeIfDue(user);
+      if (sessionPhone && !refParam) {
+        if (user) applyDailyIncomeIfDue(user);
         showScreen('screen-home');
-        syncFromFirebaseLive();
+        syncFromFirebaseLive().then(() => {
+          if (!getCurrentUser() && !window.REMOTE_USERS_MAP?.[sessionPhone]) {
+            handleLogout();
+          }
+        });
         setInterval(syncFromFirebaseLive, 8000);
       } else {
-        if (user && refParam) localStorage.removeItem(STORAGE_SESSION);
+        if (sessionPhone && refParam) localStorage.removeItem(STORAGE_SESSION);
         const rem = localStorage.getItem(STORAGE_REMEMBER);
         if (rem) document.getElementById('li-phone').value = rem;
         syncFromFirebaseLive();
