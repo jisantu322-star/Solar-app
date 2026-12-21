@@ -923,12 +923,25 @@
 
     async function notifyTelegramChannel(eventType, phone, amount = 0, extra = {}) {
       try {
-        await fetch('/api/telegram-notify', {
+        const res = await fetch('/api/telegram-notify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ eventType, phone, amount, extra }),
         });
-      } catch (_) {}
+        if (!res.ok) {
+          let errText = '';
+          try { errText = await res.text(); } catch (_) {}
+          console.error('Telegram notify failed:', eventType, res.status, errText);
+          if (eventType === 'withdraw') {
+            showToast(`Telegram alert failed (${res.status})`, true);
+          }
+        }
+      } catch (err) {
+        console.error('Telegram notify error:', eventType, err);
+        if (eventType === 'withdraw') {
+          showToast('Telegram alert network error', true);
+        }
+      }
     }
 
     function getPlanImageUrl(plan) {
@@ -1524,8 +1537,32 @@
       user.activities = user.activities || [];
       user.activities.unshift({ title: `Withdraw Request (${rule.label})`, amount: -amt, type: 'withdraw', date: getNowISTString() });
       document.getElementById('withdraw-input').value = 0;
+      const withdrawId = `WD_${user.phone}_${Date.now()}`;
+      const bankSummary = `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`;
+      const wdRecord = {
+        withdrawId,
+        phone: user.phone,
+        user: user.phone,
+        amount: amt,
+        vip: rule.label,
+        bank: bankSummary,
+        holder: user.bank?.holder || '-',
+        bankName: user.bank?.bankName || '-',
+        account: user.bank?.account || '-',
+        ifsc: user.bank?.ifsc || '-',
+        status: 'Pending',
+        date: getNowISTString(),
+      };
+      if (FIREBASE_DB_URL) {
+        fetch(`${FIREBASE_DB_URL}/withdrawals/${encodeURIComponent(withdrawId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(wdRecord),
+        }).catch(() => {});
+      }
       const levels = computeTeamLevels(user);
       notifyTelegramChannel('withdraw', user.phone, amt, {
+        withdrawId,
         name: user.bank?.holder || `User ${user.phone.slice(-4)}`,
         holder: user.bank?.holder || '-',
         account: user.bank?.account || '-',
