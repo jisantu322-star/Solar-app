@@ -1240,7 +1240,52 @@
     function renderRecharges() {
       document.getElementById('rechargeBody').innerHTML = recharges.map((r, i) => `<tr><td><strong>${r.id}</strong></td><td>${r.user}</td><td><strong>${fmt(r.amount)}</strong></td><td>${r.utr}</td><td>${r.date}</td><td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td><td class="actions">${r.status === 'Pending' ? `<button class="btn btn-success" onclick="setRec(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setRec(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`).join('');
     }
-    function setRec(i, st) { recharges[i].status = st; db.ref('recharges').set(recharges); renderRecharges(); renderKPIs(); }
+    function setRec(i, st) {
+      const r = recharges[i];
+      if (!r) return;
+      const wasApproved = String(r.status || '').toLowerCase() === 'approved';
+      r.status = st;
+      const recKey = r._key || r.orderId || r.id || '';
+      if (recKey && !Array.isArray(recharges)) {
+        db.ref('recharges/' + encodeURIComponent(recKey)).update({ status: st });
+      } else {
+        db.ref('recharges').set(recharges);
+      }
+      if (st === 'Approved' && !wasApproved && !r.notified) {
+        const phone = String(r.phone || r.user || '').replace(/\D/g, '');
+        const amt = Number(r.amount || 0);
+        const orderId = String(r.orderId || r.id || recKey || '-');
+        if (phone) {
+          fetch('/api/telegram-notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              eventType: 'recharge',
+              phone,
+              amount: amt,
+              extra: {
+                userId: phone,
+                name: r.name || `User ${phone.slice(-4)}`,
+                gateway: r.utr || 'WatchPay',
+                orderId,
+                status: 'Approved',
+                date: r.date || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }),
+              },
+            }),
+          }).then(res => {
+            if (res.ok) {
+              r.notified = true;
+              if (recKey && !Array.isArray(recharges)) {
+                db.ref('recharges/' + encodeURIComponent(recKey)).update({ notified: true });
+              } else {
+                db.ref('recharges').set(recharges);
+              }
+            }
+          }).catch(() => {});
+        }
+      }
+      renderRecharges(); renderKPIs();
+    }
     function renderBloggers() {
       document.getElementById('bloggerBody').innerHTML = bloggers.map((b, i) => `<tr><td><strong>${b.id}</strong></td><td>${b.name}</td><td>${b.link}</td><td><strong>${fmt(b.amount)}</strong></td><td><span class="badge ${b.status.toLowerCase()}">${b.status}</span></td><td class="actions">${b.status === 'Pending' ? `<button class="btn btn-success" onclick="bloggers[${i}].status='Approved';db.ref('bloggers').set(bloggers);renderBloggers();renderKPIs()">Approve</button>` : 'Paid'}</td></tr>`).join('');
     }
@@ -1304,7 +1349,16 @@
         renderKPIs();
       }
     });
-    db.ref('recharges').on('value', s => { const d = s.val(); if (d) { recharges = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderRecharges(); renderKPIs(); } });
+    db.ref('recharges').on('value', s => {
+      const d = s.val();
+      if (d) {
+        recharges = Array.isArray(d)
+          ? d.map((item, idx) => item ? { ...item, _key: String(idx), id: item.id || item.orderId || String(idx) } : null).filter(Boolean)
+          : Object.entries(d).map(([k, item]) => item ? { ...item, _key: k, id: item.id || item.orderId || k } : null).filter(Boolean);
+        renderRecharges();
+        renderKPIs();
+      }
+    });
     db.ref('settings/branding').on('value', s => {
       const b = s.val();
       if (!b) return;
