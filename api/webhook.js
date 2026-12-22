@@ -1,179 +1,138 @@
+import crypto from 'crypto';
+
+const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || 'https://solar-a557f-default-rtdb.firebaseio.com').replace(/\/$/, '');
+
+function md5Sign(params, key) {
+  const sortedKeys = Object.keys(params)
+    .filter((k) => k !== 'sign' && k !== 'signType' && k !== 'sign_type' && params[k] !== '' && params[k] !== undefined && params[k] !== null)
+    .sort();
+  const str = sortedKeys.map((k) => `${k}=${params[k]}`).join('&') + `&key=${key}`;
+  return crypto.createHash('md5').update(str).digest('hex').toLowerCase();
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'GET') {
-    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+    return res.status(405).send('method not allowed');
   }
 
-  const dbUrl = (process.env.FIREBASE_DB_URL || 'https://solar-a557f-default-rtdb.firebaseio.com').replace(/\/$/, '');
-
   try {
-    let payload = {};
-    if (req.method === 'GET') {
-      payload = req.query || {};
-    } else if (typeof req.body === 'string') {
-      try {
-        payload = JSON.parse(req.body);
-      } catch (_) {
-        const params = new URLSearchParams(req.body);
-        payload = Object.fromEntries(params.entries());
-      }
-    } else {
-      payload = req.body || {};
-    }
+    const body = req.method === 'POST' ? (req.body || {}) : (req.query || {});
+    const payload = typeof body === 'string' ? JSON.parse(body) : body;
 
-    const orderId = String(
-      payload.orderId ||
-      payload.mchOrderNo ||
-      payload.out_trade_no ||
-      payload.order_no ||
-      payload.txnId ||
-      ''
-    ).trim();
-
-    const rawStatus = String(
-      payload.status ||
-      payload.tradeStatus ||
-      payload.payStatus ||
-      payload.state ||
-      payload.code ||
-      ''
-    )
-      .trim()
-      .toLowerCase();
-
-    const isSuccess = ['paid', 'success', 'succeeded', 'completed', 'complete', 'ok', '1', '2'].includes(rawStatus);
+    const orderId = String(payload.mchOrderNo || payload.orderId || payload.out_trade_no || '').trim();
+    const tradeResult = String(payload.tradeResult || payload.status || payload.payStatus || '').trim();
+    const amount = Number(payload.amount || payload.oriAmount || payload.orderAmount || 0);
+    const receivedSign = String(payload.sign || '').toLowerCase();
 
     if (!orderId) {
-      return res.status(400).json({ ok: false, error: 'orderId missing' });
+      return res.status(400).send('missing orderId');
     }
 
-    const recRes = await fetch(`${dbUrl}/recharges/${encodeURIComponent(orderId)}.json`);
-    const existingRec = (await recRes.json()) || {};
+    // Fetch WatchPay key from Firebase or env
+    let apiKey = process.env.WATCHPAY_API_KEY || process.env.PAY_KEY || '';
+    if (!apiKey) {
+      try {
+        const gwRes = await fetch(`${FIREBASE_DB_URL}/gateways/watchpay.json`);
+        const gw = await gwRes.json();
+        if (gw?.apiKey) apiKey = String(gw.apiKey);
+      } catch (_) {}
+    }
 
-    const phone = String(
-      payload.phone ||
-      existingRec.phone ||
-      existingRec.user ||
-      (orderId.startsWith('SP_') ? orderId.split('_')[1] : '') ||
-      ''
-    )
-      .replace(/\D/g, '');
+    // Verify MD5 signature if key and sign are present
+    if (apiKey && receivedSign) {
+      const expectedSign = md5Sign(payload, apiKey);
+      if (expectedSign !== receivedSign) {
+        return res.status(403).send('invalid sign');
+      }
+    }
 
-    const amount = Number(
-      payload.amount ??
-      payload.tradeAmount ??
-      payload.money ??
-      existingRec.amount ??
-      0
-    );
-
-    const gateway = String(payload.gateway || existingRec.gateway || 'WatchPay');
-
+    // WatchPay tradeResult: "1" means payment success
+    const isSuccess = tradeResult === '1' || tradeResult.toLowerCase() === 'success' || tradeResult.toLowerCase() === 'paid';
     if (!isSuccess) {
-      await fetch(`${dbUrl}/recharges/${encodeURIComponent(orderId)}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId,
-          phone,
-          amount,
-          gateway,
-          status: rawStatus ? rawStatus.toUpperCase() : 'PENDING',
-          updatedAt: new Date().toISOString(),
-        }),
-      });
-      return res.status(200).json({ ok: true, status: 'pending_or_non_success' });
+      return res.status(200).send('success');
     }
 
-    const alreadyPaid =
-      String(existingRec.status || '').toLowerCase() === 'paid' ||
-      String(existingRec.status || '').toLowerCase() === 'completed';
+    // Fetch existing recharge record
+    const recRes = await fetch(`${FIREBASE_DB_URL}/recharges/${encodeURIComponent(orderId)}.json`);
+    const existingRec = await recRes.json();
 
-    if (!alreadyPaid && phone && amount > 0) {
-      const userRes = await fetch(`${dbUrl}/users/${encodeURIComponent(phone)}.json`);
-      const userData = (await userRes.json()) || { phone };
-
-      const nextRechargeBal = Number(userData.rechargeBalance || 0) + amount;
-      const nextBal = Number(userData.balance || 0) + amount;
-      const activities = Array.isArray(userData.activities) ? userData.activities : [];
-
-      activities.unshift({
-        title: `Recharge Success (${orderId})`,
-        amount,
-        type: 'recharge',
-        date: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }),
-      });
-
-      await fetch(`${dbUrl}/users/${encodeURIComponent(phone)}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone,
-          rechargeBalance: nextRechargeBal,
-          balance: nextBal,
-          activities,
-        }),
-      });
+    if (existingRec && existingRec.status === 'Approved' && existingRec.notified) {
+      return res.status(200).send('success');
     }
 
-    await fetch(`${dbUrl}/recharges/${encodeURIComponent(orderId)}.json`, {
+    const phone = String(existingRec?.phone || existingRec?.user || orderId.split('_')[1] || '').replace(/\D/g, '');
+    const finalAmount = amount > 0 ? amount : Number(existingRec?.amount || 0);
+    const timeIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true });
+
+    // 1. Update recharge record status to Approved
+    await fetch(`${FIREBASE_DB_URL}/recharges/${encodeURIComponent(orderId)}.json`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        orderId,
-        phone,
-        amount,
-        gateway,
-        status: 'Paid',
-        paidAt: new Date().toISOString(),
+        status: 'Approved',
+        paidAt: timeIST,
+        utr: String(payload.orderNo || payload.tradeNo || existingRec?.utr || 'WatchPay'),
       }),
     });
 
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_REC_CHANNEL_ID || process.env.TELEGRAM_CHANNEL_ID;
-
-    if (token && chatId && !existingRec.telegramNotified) {
-      let holderName = `User ${phone.slice(-4) || 'Solar'}`;
-      if (phone) {
-        try {
-          const uRes = await fetch(`${dbUrl}/users/${encodeURIComponent(phone)}.json`);
-          const uObj = await uRes.json();
-          if (uObj?.bank?.holder) holderName = String(uObj.bank.holder);
-        } catch (_) {}
-      }
-
-      const text =
-        `🔔 <b>Funds Added Successfully</b> 🔔\n` +
-        `━━━━━━━━━━━━━━━━━━━━\n` +
-        `👤 User ID: <code>${phone || '-'}</code>\n` +
-        `🙂 Name: <code>${holderName}</code>\n` +
-        `📞 Phone: <code>${phone || '-'}</code>\n` +
-        `💰 Amount: <b>₹${Number(amount || 0).toFixed(2)}</b>\n` +
-        `🏦 Gateway: <b>${gateway}</b>\n` +
-        `📅 Transaction ID: <code>${orderId}</code>`;
-
-      const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-        }),
-      });
-
-      const tgData = await tgRes.json().catch(() => ({}));
-      if (tgRes.ok && tgData.ok) {
-        await fetch(`${dbUrl}/recharges/${encodeURIComponent(orderId)}.json`, {
+    // 2. Credit user rechargeBalance (only once)
+    let userName = phone ? `User ${phone.slice(-4)}` : 'Solar User';
+    if (phone && (!existingRec || existingRec.status !== 'Approved')) {
+      const uRes = await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(phone)}.json`);
+      const userData = await uRes.json();
+      if (userData && typeof userData === 'object') {
+        userName = userData.name || userName;
+        const nextRecBal = Number(userData.rechargeBalance || 0) + finalAmount;
+        const activities = Array.isArray(userData.activities) ? userData.activities : [];
+        activities.unshift({
+          title: `Recharge Success (${orderId})`,
+          amount: finalAmount,
+          type: 'recharge',
+          date: timeIST,
+        });
+        await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(phone)}.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telegramNotified: true }),
+          body: JSON.stringify({ rechargeBalance: nextRecBal, activities }),
         });
       }
     }
 
-    return res.status(200).json({ ok: true, status: 'paid' });
+    // 3. Send Telegram notification only once on payment success
+    if (phone && !existingRec?.notified) {
+      const proto = req.headers['x-forwarded-proto'] || 'https';
+      const host = req.headers.host;
+      if (host) {
+        const tgRes = await fetch(`${proto}://${host}/api/telegram-notify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eventType: 'recharge',
+            phone,
+            amount: finalAmount,
+            extra: {
+              userId: phone,
+              name: userName,
+              gateway: 'WatchPay',
+              orderId,
+              status: 'Approved',
+              date: timeIST,
+            },
+          }),
+        });
+        if (tgRes.ok) {
+          await fetch(`${FIREBASE_DB_URL}/recharges/${encodeURIComponent(orderId)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notified: true }),
+          });
+        }
+      }
+    }
+
+    return res.status(200).send('success');
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message || 'Webhook error' });
+    console.error('Webhook error:', err);
+    return res.status(500).send('error');
   }
 }
